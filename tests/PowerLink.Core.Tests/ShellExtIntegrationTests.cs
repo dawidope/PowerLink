@@ -94,7 +94,7 @@ public class ShellExtIntegrationTests
     private static string? FindShellExtDll()
     {
         var baseDir = AppContext.BaseDirectory;
-        // Test runner sits at tests\PowerLink.Core.Tests\bin\Debug\net10.0 —
+        // Test runner sits at tests\PowerLink.Core.Tests\bin\Debug\net10.0-windows —
         // walk up to the repo root and then into the ShellExt build output.
         for (var up = 3; up <= 6; up++)
         {
