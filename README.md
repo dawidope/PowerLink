@@ -10,7 +10,7 @@ NTFS link tool for Windows — deduplicate identical files in place with hardlin
 
 I run a lot of AI models locally. Different pipelines pull in different checkpoints, but many of them ship with the **same supporting files** — text encoders, VAEs, CLIP weights, a dozen gigabytes each, copied verbatim across folders. Every time I downloaded a new model or assembled a custom setup, my disk usage grew by the size of the shared bits all over again, even though the bytes on disk were byte-for-byte identical.
 
-Windows doesn't have a first-class answer for this. Symlinks need admin or Developer Mode to create; junctions only work on folders; copy-on-write is ReFS only. **NTFS hardlinks** do the job — the same bytes appear under many names, `File.Copy` stays transparent, tools that open the file don't care — but the ergonomics on Windows are miserable. `mklink /H` one file at a time from an admin `cmd` isn't a workflow.
+Windows doesn't have a first-class answer for this. Symlinks need admin or Developer Mode to create; junctions only work on folders; copy-on-write is ReFS only. **NTFS hardlinks** do the job — the same bytes appear under many names, `File.Copy` stays transparent, tools that open the file don't care — but the ergonomics on Windows are miserable. `mklink /H` one file at a time from `cmd` isn't a workflow.
 
 I went looking for a tool and found an eight-year trail of PowerToys issues asking for exactly this — [#2527](https://github.com/microsoft/PowerToys/issues/2527), [#10047](https://github.com/microsoft/PowerToys/issues/10047), [#17887](https://github.com/microsoft/PowerToys/issues/17887), [#24571](https://github.com/microsoft/PowerToys/issues/24571), [#26607](https://github.com/microsoft/PowerToys/issues/26607), [#34247](https://github.com/microsoft/PowerToys/issues/34247). All closed as duplicates. None delivered. So I built it.
 
@@ -18,11 +18,44 @@ PowerLink starts narrow: point it at a folder of models, it finds the duplicates
 
 ---
 
+## Hardlinks: what they are and when not to use them
+
+A hardlink is a second name for the same file. It is not a copy and not a shortcut: NTFS keeps one set of bytes and lists it under several paths. All names are equal (none of them is the "original"), and the data stays on disk until the last name is deleted.
+
+Because there is only one file, **a change made through one name shows up under every other name**:
+
+```
+C:\demo> echo v1> a.txt
+C:\demo> mklink /H b.txt a.txt
+Hardlink created for b.txt <<===>> a.txt
+C:\demo> echo v2>> a.txt
+C:\demo> type b.txt
+v1
+v2
+```
+
+Only `a.txt` was edited, but `b.txt` changed too. What an edit does depends on how the program saves:
+
+- **Programs that write into the existing file** (appending to a log, `>>` in a shell, databases, apps that patch their own files) change it under every name, as above.
+- **Programs that write a new file and swap it in** turn the edited path into a separate file, and the other names keep the old content. Nothing is lost, but that path takes up disk space again.
+
+So deduplicate **files nobody edits**: model weights and checkpoints, installers and ISOs, downloaded datasets, photo and video archives. Don't point it at documents you work on, databases, VM disks, or app and game folders that update themselves. For data that changes, the right tool is block-level copy-on-write (ReFS block cloning, for example on a Dev Drive), where copies split safely on the first write. PowerLink doesn't support ReFS.
+
+The same applies to **Clone**: a cloned tree is not a backup. Editing a file in the clone changes it in the source too.
+
+To make one name independent again, replace it with a real copy:
+
+```
+C:\demo> copy b.txt b.tmp && move /Y b.tmp b.txt
+```
+
+---
+
 ## What it does
 
-**Deduplicate.** Scan one or more folders, find files with identical content, and replace duplicates with NTFS hardlinks. Both paths keep working; the data exists once. Typical use: an ML models directory where the same `.safetensors` sits under a dozen subfolders.
+**Deduplicate.** Scan one or more folders, find files with identical content, and replace duplicates with NTFS hardlinks. Both paths keep working; the data exists once. Typical use: an ML models directory where the same `.safetensors` sits under a dozen subfolders. Meant for files that don't change: after dedup, editing one of them can change all of them (see [Hardlinks](#hardlinks-what-they-are-and-when-not-to-use-them)).
 
-**Clone.** Mirror a directory tree — every file in the destination is a hardlink back to the source. Zero extra bytes. Same-volume only (NTFS hardlink constraint).
+**Clone.** Mirror a directory tree — every file in the destination is a hardlink back to the source. Zero extra bytes. Same-volume only (NTFS hardlink constraint). Not a backup: the clone and the source are the same files, so an edit in one shows up in the other.
 
 **Junction.** Create a directory junction — a folder pointer. The junction folder appears at one path, but its contents come from the target. No admin needed, no Developer Mode (unlike symlinks). Useful for redirecting a folder onto another disk without moving data. Inspector lists existing junctions in scanned trees and flags dangling ones.
 
@@ -71,7 +104,7 @@ All of this is driven from a WinUI 3 app and a matching CLI. The shell extension
 
 ## Download
 
-Two flavors per tagged release on the [Releases](../../releases) page. Both bundle the .NET 8 runtime (no separate install needed) and both auto-update from inside Settings → Updates.
+Two flavors per tagged release on the [Releases](../../releases) page. Both bundle the .NET 10 runtime (no separate install needed) and both auto-update from inside Settings → Updates.
 
 - **`PowerLink-win-Setup.exe`** — installer. Per-user install (no admin), Start Menu entry, Add/Remove Programs registration. ~80 MB.
 - **`PowerLink-win-Portable.zip`** — extract anywhere, run `PowerLink.exe`. No registry footprint until you opt into shell integration. ~80 MB.
@@ -144,7 +177,7 @@ Paths with spaces: quote them. Minimum file size for dedup defaults to 1 MiB. Pr
 - **Windows 11 build 22000+** — for the modern top-section menu (Windows 10 lacks the API).
 - **NTFS** — all hardlink operations. FAT/exFAT volumes are rejected with a friendly error.
 - **x64 or ARM64** — ARM64 builds compile but are **untested** on real hardware. See [Limitations](#limitations).
-- **.NET 8 runtime** — bundled in both Setup.exe and Portable.zip. Nothing to install separately.
+- **.NET 10 runtime** — bundled in both Setup.exe and Portable.zip. Nothing to install separately.
 - **Developer Mode** — only for the experimental modern menu, because the sparse MSIX package is unsigned.
 - **Admin** — only for installing the overlay icon (HKLM write).
 
@@ -167,7 +200,7 @@ dotnet build PowerLink.slnx -c Release
 `PowerLink.App.csproj` drives the C++ shell extension build via MSBuild as a `BeforeBuild` step, so a single `dotnet build` produces the full set:
 
 ```
-src/PowerLink.App/bin/x64/Release/net8.0-windows10.0.19041.0/
+src/PowerLink.App/bin/x64/Release/net10.0-windows10.0.19041.0/
   PowerLink.App.exe
   PowerLink.Cli.exe
   PowerLink.ShellExt.dll
@@ -214,12 +247,13 @@ Replacement is atomic against partial failure: each duplicate is renamed to a `.
 
 ## Limitations
 
+- **Hardlinks share edits.** A deduplicated or cloned file is one file under several names, so editing it through one name can change it under all of them. Use PowerLink on files that don't change. See [Hardlinks](#hardlinks-what-they-are-and-when-not-to-use-them).
 - **Not signed.** The shell extension DLL and the sparse MSIX package are both unsigned. Windows will tolerate the overlay handler and drag-drop handler; the modern menu package requires Developer Mode.
 - **ARM64 is compile-only.** The vcxproj has ARM64 configurations and the build graph is parameterised, but nobody has run the result on an ARM64 machine. Expect rough edges.
 - **15 overlay slots.** Windows loads only the first 15 overlay handlers in alphabetical order. PowerLink registers with a leading-space name to sort first, and asks for confirmation before installing if your system already has 14+ handlers.
 - **Unsupported:** symlinks, cross-volume hardlinks, ReFS. Junctions are supported but Smart Move (auto-update junctions when their target is renamed) is not — moving a target out from under a junction leaves it dangling, surfaced in the Inspector with a warning.
 - **Dedup verify trusts mtime by default.** Between scan and apply, every action runs a tiered check: hard identity (size, NTFS file index, volume serial — catches the file being replaced or moved out from under us) plus a soft mtime check that triggers a full content re-hash if either file was touched since the scan. The common case (no concurrent writes) costs only a `GetFileInformationByHandle` per file. If you don't trust mtime — e.g. a sync tool restored it after writing — tick "Re-verify file contents before deleting" on the Deduplicate page (or pass `--verify-content` to the CLI) to force a re-hash on every action. Without that, a stealthy in-place rewrite that also restored the original mtime would slip past.
-- **Not in PowerToys yet.** Long-term target is to land this as a PowerToys module (see [#2527](https://github.com/microsoft/PowerToys/issues/2527) and friends). For now it's a standalone project in the same stack (WinUI 3 + C++/COM + .NET 8) so that migration is plausible later.
+- **Not in PowerToys yet.** Long-term target is to land this as a PowerToys module (see [#2527](https://github.com/microsoft/PowerToys/issues/2527) and friends). For now it's a standalone project in the same stack (WinUI 3 + C++/COM + .NET) so that migration is plausible later.
 
 ---
 
@@ -231,7 +265,7 @@ Nothing is committed to a date — this is the direction of travel, ordered roug
 
 **Advanced copy operations.** Smart Copy (mirror a tree while preserving its internal hardlink groups, not just pretending each file is unique), DeLorean Copy (incremental backups — new snapshot only uses disk for files that changed, everything else hardlinks back to the previous snapshot), Smart Mirror (two-way sync that keeps hardlinks intact), and a Backup Mode that round-trips ACLs, alternate data streams, and EFS-encrypted files.
 
-**PowerToys integration.** The end goal. Migrate `PowerLink.Core` into `src/modules/powerlink/`, build a PowerToys Settings page, wire it into Command Palette ("create hardlink", "clone folder", "deduplicate"), and ship as a runner-loaded module. The project is already structured for this — Core has no UI dependencies, the stack matches PowerToys (WinUI 3 + C++/COM + .NET 8).
+**PowerToys integration.** The end goal. Migrate `PowerLink.Core` into `src/modules/powerlink/`, build a PowerToys Settings page, wire it into Command Palette ("create hardlink", "clone folder", "deduplicate"), and ship as a runner-loaded module. The project is already structured for this — Core has no UI dependencies, the stack matches PowerToys (WinUI 3 + C++/COM + .NET).
 
 ---
 

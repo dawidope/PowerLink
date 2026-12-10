@@ -38,7 +38,7 @@
 
         <InfoBar Grid.Row="2" IsOpen="True" IsClosable="False" Severity="Informational"
                  Title="What's a hardlink?"
-                 Message="One file on disk with multiple names. Opens normally from every path. Delete one path — the data stays until the last name is gone. Works only within a single NTFS volume."/>
+                 Message="One file on disk with several names — not a copy. Editing it through any path can change it under every path, so deduplicate only files nobody edits (models, installers, archives). Delete one path and the data stays until the last name is gone. Same NTFS volume only."/>
 
         <Grid Grid.Row="3" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
