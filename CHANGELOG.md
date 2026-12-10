@@ -5,6 +5,18 @@ loosely. The release workflow extracts the section matching the pushed tag
 (e.g. `v0.4.0` → `## [0.4.0]`) and uses it as the body of the GitHub release.
 The auto-generated PR/commit list still appears below it on the release page.
 
+## [0.7.0] — 2026-12-11
+
+### Changed
+
+- **PowerLink now runs on .NET 10.** Earlier versions bundled .NET 8,
+  which no longer gets security fixes. This update is larger than usual
+  because the whole bundled runtime is replaced.
+- The *What's a hardlink?* box on the Deduplicate and Clone pages now
+  says that hardlinked files share edits: changing a file through one
+  path can change it under all of them, so a clone is not a backup.
+  The README explains this with an example.
+
 ## [0.6.1] — 2026-11-02
 
 ### Changed
