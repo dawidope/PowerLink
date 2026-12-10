@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>PowerLink.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -67,8 +67,8 @@
        stale AnyCPU build and overwrote App's fresh PowerLink.Core.dll. -->
   <Target Name="CopyCliOutput" AfterTargets="Build">
     <ItemGroup>
-      <_CliOutputFiles Include="..\PowerLink.Cli\bin\$(Platform)\$(Configuration)\net8.0-windows\*.*"
-                       Exclude="..\PowerLink.Cli\bin\$(Platform)\$(Configuration)\net8.0-windows\*.xml" />
+      <_CliOutputFiles Include="..\PowerLink.Cli\bin\$(Platform)\$(Configuration)\net10.0-windows\*.*"
+                       Exclude="..\PowerLink.Cli\bin\$(Platform)\$(Configuration)\net10.0-windows\*.xml" />
     </ItemGroup>
     <Copy SourceFiles="@(_CliOutputFiles)"
           DestinationFolder="$(OutDir)"

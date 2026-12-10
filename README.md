@@ -71,7 +71,7 @@ All of this is driven from a WinUI 3 app and a matching CLI. The shell extension
 
 ## Download
 
-Two flavors per tagged release on the [Releases](../../releases) page. Both bundle the .NET 8 runtime (no separate install needed) and both auto-update from inside Settings → Updates.
+Two flavors per tagged release on the [Releases](../../releases) page. Both bundle the .NET 10 runtime (no separate install needed) and both auto-update from inside Settings → Updates.
 
 - **`PowerLink-win-Setup.exe`** — installer. Per-user install (no admin), Start Menu entry, Add/Remove Programs registration. ~80 MB.
 - **`PowerLink-win-Portable.zip`** — extract anywhere, run `PowerLink.exe`. No registry footprint until you opt into shell integration. ~80 MB.
@@ -144,7 +144,7 @@ Paths with spaces: quote them. Minimum file size for dedup defaults to 1 MiB. Pr
 - **Windows 11 build 22000+** — for the modern top-section menu (Windows 10 lacks the API).
 - **NTFS** — all hardlink operations. FAT/exFAT volumes are rejected with a friendly error.
 - **x64 or ARM64** — ARM64 builds compile but are **untested** on real hardware. See [Limitations](#limitations).
-- **.NET 8 runtime** — bundled in both Setup.exe and Portable.zip. Nothing to install separately.
+- **.NET 10 runtime** — bundled in both Setup.exe and Portable.zip. Nothing to install separately.
 - **Developer Mode** — only for the experimental modern menu, because the sparse MSIX package is unsigned.
 - **Admin** — only for installing the overlay icon (HKLM write).
 
@@ -167,7 +167,7 @@ dotnet build PowerLink.slnx -c Release
 `PowerLink.App.csproj` drives the C++ shell extension build via MSBuild as a `BeforeBuild` step, so a single `dotnet build` produces the full set:
 
 ```
-src/PowerLink.App/bin/x64/Release/net8.0-windows10.0.19041.0/
+src/PowerLink.App/bin/x64/Release/net10.0-windows10.0.19041.0/
   PowerLink.App.exe
   PowerLink.Cli.exe
   PowerLink.ShellExt.dll
@@ -219,7 +219,7 @@ Replacement is atomic against partial failure: each duplicate is renamed to a `.
 - **15 overlay slots.** Windows loads only the first 15 overlay handlers in alphabetical order. PowerLink registers with a leading-space name to sort first, and asks for confirmation before installing if your system already has 14+ handlers.
 - **Unsupported:** symlinks, cross-volume hardlinks, ReFS. Junctions are supported but Smart Move (auto-update junctions when their target is renamed) is not — moving a target out from under a junction leaves it dangling, surfaced in the Inspector with a warning.
 - **Dedup verify trusts mtime by default.** Between scan and apply, every action runs a tiered check: hard identity (size, NTFS file index, volume serial — catches the file being replaced or moved out from under us) plus a soft mtime check that triggers a full content re-hash if either file was touched since the scan. The common case (no concurrent writes) costs only a `GetFileInformationByHandle` per file. If you don't trust mtime — e.g. a sync tool restored it after writing — tick "Re-verify file contents before deleting" on the Deduplicate page (or pass `--verify-content` to the CLI) to force a re-hash on every action. Without that, a stealthy in-place rewrite that also restored the original mtime would slip past.
-- **Not in PowerToys yet.** Long-term target is to land this as a PowerToys module (see [#2527](https://github.com/microsoft/PowerToys/issues/2527) and friends). For now it's a standalone project in the same stack (WinUI 3 + C++/COM + .NET 8) so that migration is plausible later.
+- **Not in PowerToys yet.** Long-term target is to land this as a PowerToys module (see [#2527](https://github.com/microsoft/PowerToys/issues/2527) and friends). For now it's a standalone project in the same stack (WinUI 3 + C++/COM + .NET) so that migration is plausible later.
 
 ---
 
@@ -231,7 +231,7 @@ Nothing is committed to a date — this is the direction of travel, ordered roug
 
 **Advanced copy operations.** Smart Copy (mirror a tree while preserving its internal hardlink groups, not just pretending each file is unique), DeLorean Copy (incremental backups — new snapshot only uses disk for files that changed, everything else hardlinks back to the previous snapshot), Smart Mirror (two-way sync that keeps hardlinks intact), and a Backup Mode that round-trips ACLs, alternate data streams, and EFS-encrypted files.
 
-**PowerToys integration.** The end goal. Migrate `PowerLink.Core` into `src/modules/powerlink/`, build a PowerToys Settings page, wire it into Command Palette ("create hardlink", "clone folder", "deduplicate"), and ship as a runner-loaded module. The project is already structured for this — Core has no UI dependencies, the stack matches PowerToys (WinUI 3 + C++/COM + .NET 8).
+**PowerToys integration.** The end goal. Migrate `PowerLink.Core` into `src/modules/powerlink/`, build a PowerToys Settings page, wire it into Command Palette ("create hardlink", "clone folder", "deduplicate"), and ship as a runner-loaded module. The project is already structured for this — Core has no UI dependencies, the stack matches PowerToys (WinUI 3 + C++/COM + .NET).
 
 ---
 
