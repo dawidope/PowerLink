@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: PowerLink</title>
+<meta name="description" content="What the PowerLink app and its website do with your data.">
+<link rel="canonical" href="https://powerlink.elph.dev/privacy/">
+<meta name="theme-color" content="#EF6F6C">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/ubuntu-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: "Ubuntu Sans";
+  src: url(../assets/fonts/ubuntu-sans-latin.woff2) format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 400 1.0625rem/1.55 "Ubuntu Sans", "Segoe UI", system-ui, sans-serif;
+  color: #191919;
+  background: #FFF8EA;
+}
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.09em; }
+:focus-visible { outline: 3px solid #191919; outline-offset: 3px; border-radius: 6px; }
+code { font: 0.92em ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace; overflow-wrap: anywhere; }
+.in { max-width: 44rem; margin: 0 auto; padding: 0 1.25rem; }
+header { background: #EF6F6C; border-bottom: 4px solid #191919; }
+.home { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 4.5rem; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; }
+.home span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.7rem; background: #FFF8EA; }
+.home img { display: block; width: 84%; height: 84%; }
+main.in { padding-top: 2.25rem; padding-bottom: 3.5rem; }
+h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 2.6vw, 2.75rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+h2 { margin: 2.25rem 0 0.5rem; font-size: 1.3125rem; line-height: 1.25; font-weight: 750; }
+p { margin: 0 0 1rem; }
+.lede { margin-top: 0.9rem; font-size: 1.1875rem; line-height: 1.45; }
+.updated { margin: 2.5rem 0 0; font-size: 0.9375rem; }
+footer { background: #191919; color: #fff; border-top: 4px solid #191919; }
+footer :focus-visible { outline-color: #fff; }
+footer .in { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0 auto; padding: 1rem 1.25rem 1.25rem; list-style: none; }
+footer a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="in"><a class="home" href="../"><span><img src="../assets/icon.webp" alt="" width="37" height="37"></span>PowerLink</a></div>
+  </header>
+
+  <main class="in">
+      <h1>Privacy</h1>
+      <p class="lede">This policy covers the PowerLink app for Windows and its website, powerlink.elph.dev.</p>
+
+      <h2>The app</h2>
+      <p>PowerLink has no accounts, no ads and no analytics. It reads the files in the folders you choose to find identical ones, and all of that happens on your computer. File names and contents are not sent anywhere.</p>
+      <p>In <code>%LocalAppData%\PowerLink</code> the app keeps the item you last picked as a link source and an error log, which can contain file names. Menu settings are in the Windows registry.</p>
+      <p>The app goes online only to reach GitHub: when you check for updates or install one. GitHub then sees your IP address, as it does when you download the app. We do not receive it. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</p>
+
+      <h2>The website</h2>
+      <p>The website uses no cookies and shows no ads. It is hosted by Cloudflare, which processes technical data on our behalf to deliver the pages and protect them from attacks: your IP address and the details your browser sends with each request.</p>
+      <p>To see how many people visit, we use Cloudflare Web Analytics. It gives us totals, such as the number of visits, the page a visitor came from, the country and the browser. According to Cloudflare, it stores nothing on your device and does not track you across websites. Cloudflare keeps detailed measurements for 7 days, then only a sample. We can see totals for up to 6 months.</p>
+
+      <h2>Email</h2>
+      <p>If you write to us, we use your email address and message to reply. Messages pass through Cloudflare and are stored in a Gmail mailbox provided by Google. We keep them for up to one year after the matter is closed, and complaints for up to 6 years.</p>
+
+      <h2>Who is responsible</h2>
+      <p>The data controller is Dawid Wenderski (elph.dev), Poland. Write to <a href="mailto:contact@elph.dev">contact@elph.dev</a>. The full company details are at the bottom of <a href="https://elph.dev">elph.dev</a>.</p>
+      <p>We rely on our legitimate interest in running a secure website, knowing whether anyone uses it and answering messages (Article 6(1)(f) GDPR). Cloudflare and Google are based in the United States, so data may be processed outside the European Economic Area. Both participate in the Data Privacy Framework.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask us for access to your data, for its correction or deletion, or to restrict its processing. You can also complain to the Polish data protection authority (<a href="https://uodo.gov.pl/en">UODO</a>) or to the authority in your country.</p>
+      <p><strong>You can object at any time</strong> to processing based on our legitimate interest. An email is enough.</p>
+
+      <p class="updated">Last updated 29 December 2026.</p>
+  </main>
+
+  <footer>
+    <ul class="in">
+      <li><a href="../">PowerLink</a></li>
+      <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
+      <li><a href="https://elph.dev">elph.dev</a></li>
+    </ul>
+  </footer>
+</body>
+</html>
