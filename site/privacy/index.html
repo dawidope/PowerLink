@@ -10,74 +10,81 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <style>
-/* Same window as the home page: a title bar and one content layer. */
+/* Same colours, top bar and footer as the home page. */
 :root {
-  --base: #F3F3F3;      /* window background */
-  --layer: #FAFAFA;     /* content layer */
+  --base: #F3F3F3;
+  --layer: #FAFAFA;
   --card: #FFFFFF;
-  --line: #E4E4E4;
-  --line-strong: #C9C9C9;
+  --line: #E0E0E0;
+  --line-strong: #C6C6C6;
   --text: #1B1B1B;
-  --text-2: #5C5C5C;
-  --accent: #005FB8;    /* single name: the blue link of the icon */
+  --text-2: #565656;
+  --accent: #005FB8;    /* data with one name */
   --accent-dark: #004E98;
-  --shared: #7B3FC4;    /* several names: the purple link */
+  --shared: #7B3FC4;    /* data with several names */
   --critical: #C42B1C;
   --caution-bg: #FFF4CE;
-  --caution: #8A5200;
   --ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
   --display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
   --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Noto Sans Mono", monospace;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
-body { margin: 0; font: 400 1rem/1.5 var(--ui); color: var(--text); background: var(--base); }
-h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+body { margin: 0; font: 400 1.0625rem/1.55 var(--ui); color: var(--text); background: var(--base); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 a { color: var(--accent-dark); text-underline-offset: 0.18em; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-code, .mono { font-family: var(--mono); font-size: 0.875em; }
+code { font-family: var(--mono); font-size: 0.875em; overflow-wrap: anywhere; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
+.wrap { max-width: 70rem; margin: 0 auto; padding: 0 2rem; }
 
-/* ---------- title bar ---------- */
-.titlebar { display: flex; align-items: center; height: 3rem; padding: 0 0.5rem; font-size: 0.8125rem; }
-.titlebar a { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.625rem; color: var(--text); text-decoration: none; border-radius: 4px; }
-.titlebar a:hover { background: rgba(0, 0, 0, 0.05); }
-.titlebar img { display: block; width: 1.25rem; height: 1.25rem; }
-.titlebar .gh { margin-left: auto; }
+/* ---------- top bar ---------- */
+.bar { display: flex; align-items: center; min-height: 4rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; margin-right: auto; font: 600 1.125rem/1 var(--display); color: var(--text); text-decoration: none; }
+.brand img { display: block; width: 1.75rem; height: 1.75rem; }
+.bar nav { display: flex; }
+.bar nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.75rem; font-size: 0.9375rem; color: var(--text); text-decoration: none; border-radius: 5px; }
+.bar nav a:hover { background: rgba(0, 0, 0, 0.06); }
 
-.layer { margin: 0 auto; max-width: 52rem; background: var(--layer); border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
-.page { padding: 2.5rem 3.5rem 3rem; }
-h1 { font: 600 2.5rem/1.15 var(--display); letter-spacing: -0.01em; }
-h2 { margin-top: 2.25rem; font: 600 1.25rem/1.3 var(--display); }
-p { max-width: 40rem; margin-top: 0.75rem; }
+
+.text { max-width: 44rem; padding-top: 2.5rem; padding-bottom: 5rem; }
+h1 { font: 600 2.75rem/1.1 var(--display); letter-spacing: -0.015em; }
+h2 { margin-top: 2.5rem; font: 600 1.375rem/1.3 var(--display); }
+.text p { margin-top: 0.875rem; }
 h2 + p { margin-top: 0.5rem; }
-.lede { font-size: 1.0625rem; color: var(--text-2); }
-code { overflow-wrap: anywhere; }
-.updated { margin-top: 2.5rem; font-size: 0.875rem; color: var(--text-2); }
-.statusbar { padding: 0.5rem 3.5rem 1rem; border-top: 1px solid var(--line); font-size: 0.875rem; }
-.statusbar ul { display: flex; flex-wrap: wrap; gap: 0 0.25rem; margin-left: -0.625rem; }
-.statusbar a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.625rem; color: var(--text); text-decoration: none; border-radius: 4px; }
-.statusbar a:hover { background: rgba(0, 0, 0, 0.05); }
-@media (max-width: 860px) {
-  .layer { border-left: 0; border-right: 0; border-radius: 0; }
-}
+.lede { font-size: 1.1875rem; line-height: 1.5; color: var(--text-2); }
+.updated { margin-top: 2.5rem; font-size: 0.9375rem; color: var(--text-2); }
+/* ---------- footer ---------- */
+footer { border-top: 1px solid var(--line); font-size: 0.9375rem; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 0.25rem; margin-left: -0.75rem; padding: 0.75rem 0 1.5rem; }
+footer a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.75rem; color: var(--text); text-decoration: none; border-radius: 5px; }
+footer a:hover { background: rgba(0, 0, 0, 0.06); }
+
+
 @media (max-width: 640px) {
-  .page { padding: 1.75rem 1rem 2.5rem; }
-  .statusbar { padding-left: 1rem; padding-right: 1rem; }
+  body { font-size: 1rem; }
+  .wrap { padding: 0 1.125rem; }
+  .bar nav a { padding: 0 0.5rem; }
+  .bar nav .wide { display: none; }
   h1 { font-size: 2.125rem; }
+  .lede { font-size: 1.0625rem; }
 }
 </style>
 </head>
 <body>
-  <header class="titlebar">
-    <a href="../"><img src="../assets/icon.webp" alt="" width="20" height="20">PowerLink</a>
-    <a class="gh" href="https://github.com/dawidope/PowerLink">GitHub</a>
-  </header>
+<header class="wrap bar">
+  <a class="brand" href="../"><img src="../assets/icon.webp" alt="" width="28" height="28">PowerLink</a>
+  <nav aria-label="Site">
+    <a href="../#features">Features</a>
+    <a href="../#install">Install</a>
+    <a class="wide" href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/dawidope/PowerLink">GitHub</a>
+  </nav>
+</header>
 
-  <div class="layer">
-  <main class="page">
+<main class="wrap text">
       <h1>Privacy</h1>
       <p class="lede">This policy covers the PowerLink app for Windows and its website, powerlink.elph.dev.</p>
 
@@ -104,13 +111,15 @@ code { overflow-wrap: anywhere; }
       <p class="updated">Last updated 29 December 2026.</p>
   </main>
 
-  <footer class="statusbar">
-    <ul>
-      <li><a href="../">PowerLink</a></li>
-      <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
-      <li><a href="https://elph.dev">elph.dev</a></li>
-    </ul>
-  </footer>
-  </div>
+<footer>
+  <ul class="wrap">
+    <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
+    <li><a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></li>
+    <li><a href="https://github.com/dawidope/PowerLink/blob/main/LICENSE">MIT license</a></li>
+    <li><a href="https://github.com/dawidope">Made by Dawid</a></li>
+    <li><a href="https://elph.dev">elph.dev</a></li>
+    <li><a href="./">Privacy</a></li>
+  </ul>
+</footer>
 </body>
 </html>
