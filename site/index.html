@@ -12,436 +12,558 @@
 <meta property="og:image" content="https://powerlink.elph.dev/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Six file names tied by lines to four blocks of data on a disk. Three of the names share one block.">
+<meta property="og:image:alt" content="A disk drawn as a bar of blocks, before and after PowerLink. Three identical blocks become one, and the free space grows from 6 GB to 30 GB.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#EF6F6C">
+<meta name="theme-color" content="#F3F3F3">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" href="assets/fonts/ubuntu-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className = "js";</script>
 <style>
-/* ---------- font ---------- */
-@font-face {
-  font-family: "Ubuntu Sans";
-  src: url(assets/fonts/ubuntu-sans-latin.woff2) format("woff2");
-  font-weight: 100 800;
-  font-display: swap;
-}
-
-/* ---------- base ---------- */
+/* The page borrows the layout of the app itself: a title bar, a navigation
+   pane on the left and a content layer with setting rows. Fonts are the
+   system ones, because that is what the app uses. */
 :root {
-  --ink: #191919;
-  --paper: #FFF8EA;
-  --coral: #EF6F6C;
+  --base: #F3F3F3;      /* window background */
+  --layer: #FAFAFA;     /* content layer */
+  --card: #FFFFFF;
+  --line: #E4E4E4;
+  --line-strong: #C9C9C9;
+  --text: #1B1B1B;
+  --text-2: #5C5C5C;
+  --accent: #005FB8;    /* single name: the blue link of the icon */
+  --accent-dark: #004E98;
+  --shared: #7B3FC4;    /* several names: the purple link */
+  --critical: #C42B1C;
+  --caution-bg: #FFF4CE;
+  --caution: #8A5200;
+  --ui: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, "Noto Sans", Arial, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "SF Mono", Menlo, "Roboto Mono", "Noto Sans Mono", monospace;
 }
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  font: 400 17px/1.5 "Ubuntu Sans", Ubuntu, system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--paper);
-}
-h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
-ul { list-style: none; }
-a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; font: 400 1rem/1.5 var(--ui); color: var(--text); background: var(--base); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: var(--accent-dark); text-underline-offset: 0.18em; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: 0.875em; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+section[id], div[id] { scroll-margin-top: 1rem; }
 
-/* Pill buttons and links */
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; padding: 0 22px;
-  border: 3px solid var(--ink); border-radius: 24px;
-  background: var(--ink); color: #fff;
-  font-weight: 650; text-decoration: none; white-space: nowrap;
-}
-.btn.line { background: transparent; color: var(--ink); }
-.btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
-.btn[aria-disabled="true"] { cursor: default; }
-.plain { display: inline-flex; align-items: center; min-height: 48px; font-weight: 650; }
+/* ---------- title bar ---------- */
+.titlebar { display: flex; align-items: center; gap: 0.625rem; height: 3rem; padding: 0 1rem; font-size: 0.8125rem; }
+.titlebar img { display: block; width: 1.25rem; height: 1.25rem; }
+.titlebar a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-left: auto; padding: 0 0.75rem; color: var(--text); text-decoration: none; border-radius: 4px; }
+.titlebar a:hover { background: rgba(0, 0, 0, 0.05); }
 
-/* ---------- first screen ---------- */
-.hero { background: var(--coral); }
-.hero .wrap { padding-top: 18px; padding-bottom: 28px; }
-.hero h1 { display: flex; align-items: center; gap: 12px; font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
-.ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--paper); flex: none; }
-.ico img { display: block; width: 84%; height: 84%; }
-.lead { margin-top: 12px; font-size: 19px; line-height: 1.32; font-weight: 500; max-width: 26em; }
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 14px; }
-.get-note { flex-basis: 100%; font-size: 14.5px; font-weight: 500; }
-.ver { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 14.5px; font-weight: 500; }
-.ver a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
-/* A phone can't run it: the main button there goes to GitHub. */
-.get.touch { display: none; }
+/* ---------- shell: pane + content ---------- */
+.shell { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); }
+.pane { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 0.25rem 0.375rem 1rem; }
+.pane a { position: relative; display: flex; align-items: center; min-height: 2.75rem; margin: 2px 0; padding: 0 0.875rem 0 1.125rem; font-size: 0.9375rem; color: var(--text); text-decoration: none; border-radius: 5px; }
+.pane a:hover { background: rgba(0, 0, 0, 0.04); }
+.pane a[aria-current] { background: rgba(0, 0, 0, 0.055); }
+.pane a[aria-current]::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 1.125rem; margin-top: -0.5625rem; border-radius: 2px; background: var(--accent); }
+.pane .sep { height: 1px; margin: 0.5rem 0.75rem; background: var(--line); }
+.layer { min-width: 0; background: var(--layer); border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.page { max-width: 68rem; padding: 2.25rem 3.5rem 0; }
+
+/* ---------- controls ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.125rem; font-size: 0.9375rem; color: var(--text); text-decoration: none; white-space: nowrap; background: var(--card); border: 1px solid var(--line); border-bottom-color: var(--line-strong); border-radius: 5px; }
+.btn:hover { background: #F6F6F6; }
+.btn:active { background: #F1F1F1; border-bottom-color: var(--line); color: var(--text-2); }
+.btn.accent { color: #fff; font-weight: 600; background: var(--accent); border-color: var(--accent); border-bottom-color: #00417F; }
+.btn.accent:hover { background: #0A69C2; }
+.btn.accent:active { background: #1A73C8; }
+.btn[aria-disabled="true"] { color: #8C8C8C; background: #F5F5F5; border-color: var(--line); cursor: default; }
+.btn.accent[aria-disabled="true"] { color: #fff; background: #B5B5B5; border-color: #B5B5B5; }
+
+/* ---------- top of the page ---------- */
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: end; }
+.top h1 { display: flex; align-items: center; gap: 0.875rem; font: 600 2.5rem/1.15 var(--display); letter-spacing: -0.01em; }
+.top h1 img { display: block; width: 3.25rem; height: 3.25rem; }
+.lead { max-width: 34rem; margin-top: 0.75rem; font-size: 1.0625rem; color: var(--text-2); }
+.get { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.get.touch, .get-note.touch { display: none; }
+.get-note { margin-top: 0.625rem; font-size: 0.875rem; color: var(--text-2); }
+.ver { font-size: 0.875rem; color: var(--text-2); }
+.ver a { margin-left: 0.5rem; }
 @media (hover: none) and (pointer: coarse) {
-  .get.desk { display: none; }
+  .get.desk, .get-note.desk { display: none; }
   .get.touch { display: flex; }
+  .get-note.touch { display: block; }
 }
 
-/* ---------- the disk model ---------- */
-.demo { margin-top: 16px; --u: 6.5px; --lw: 44px; --frame: 4px; }
-.bar { display: none; }
-.js .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; }
-.bar .btn { padding: 0 16px; font-size: 15.5px; }
-.free { grid-column: 3; font-size: 13.5px; line-height: 1.15; font-weight: 500; white-space: nowrap; }
-.free b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
-.status { margin-top: 8px; min-height: 2.7em; font-size: 15.5px; line-height: 1.35; font-weight: 600; }
-.cols, .model { display: grid; grid-template-columns: minmax(0, 1.5fr) var(--lw) minmax(0, 1fr); }
-.cols { margin-top: 6px; align-items: end; font-size: 14px; font-weight: 650; }
-.model { margin-top: 4px; }
+/* ---------- sections ---------- */
+.sec { padding-top: 3.5rem; }
+.sec > h2 { font: 600 1.75rem/1.2 var(--display); }
+.sec > h2 + p { max-width: 42rem; margin-top: 0.5rem; color: var(--text-2); }
+.card { margin-top: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
 
-/* Left: the names, grouped by folder. Heights are in "GB units" so the lines can meet them. */
-.names { padding-top: var(--frame); }
-.folder { height: calc(var(--u) * 21.3333); }
-.folder-name { display: flex; align-items: center; gap: 6px; height: calc(var(--u) * 3.4); margin-bottom: calc(var(--u) * .2); font-size: 13.5px; font-weight: 650; white-space: nowrap; }
-.folder-name svg { width: 16px; height: 14px; fill: var(--ink); flex: none; }
-.folder li { height: calc(var(--u) * 7); margin-bottom: calc(var(--u) * .6); }
-.name {
-  display: flex; align-items: center; width: 100%; height: 100%;
-  padding: 0 6px 0 13px;
-  border: 3px solid var(--paper); border-radius: calc(var(--u) * 3.5);
-  background: var(--paper); color: var(--ink);
-  font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; text-align: left; white-space: nowrap;
+/* ---------- the disk demo ---------- */
+.demo { margin-top: 2rem; padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.demo-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.demo-head h2 { margin-right: auto; font: 600 1.25rem/1.3 var(--display); }
+.folderbox { flex: 1 1 12rem; display: flex; align-items: center; min-height: 2.75rem; padding: 0 0.875rem; font-size: 0.9375rem; background: var(--layer); border: 1px solid var(--line); border-radius: 5px; }
+.folderbox span { color: var(--text-2); margin-right: 0.5rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+
+.vol { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-top: 1.25rem; font-size: 0.9375rem; }
+.vol .free { color: var(--text-2); }
+.vol .free b { color: var(--text); font-weight: 600; }
+.vol .free.low b { color: var(--critical); }
+/* The disk: one bar, 64 GB wide. Every segment is a block of data, one tick per GB. */
+.disk { display: flex; height: 5.5rem; margin-top: 0.5rem; padding: 3px; gap: 3px; background: #ECECEC; border: 1px solid var(--line-strong); border-radius: 5px; }
+.seg { position: relative; flex: var(--s) 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding-left: 0.5rem; overflow: hidden; color: #fff; line-height: 1.2; background-color: var(--accent); border-radius: 2px; transition: background-color 0.35s, color 0.2s; }
+.seg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent calc(100% - 1px), rgba(255, 255, 255, 0.28) 0) 0 0 / calc(100% / var(--s)) 100%; pointer-events: none; }
+.seg b { font-weight: 600; font-size: 1.0625rem; }
+.seg span { font-size: 0.75rem; white-space: nowrap; }
+.seg.shared { background-color: var(--shared); }
+.seg.dup { background-image: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255, 255, 255, 0.3) 7px 10px); box-shadow: inset 0 0 0 2px #FFD25E; }
+.seg.scan { background-color: #4C96DC; }
+.seg.pick { box-shadow: inset 0 0 0 3px var(--text), inset 0 0 0 5px #fff; }
+.seg.free { color: transparent; background-color: #fff; background-image: none; box-shadow: none; }
+.seg.free::after { background-image: linear-gradient(90deg, transparent calc(100% - 1px), #DADADA 0); }
+
+.prog { height: 3px; margin-top: 1rem; background: var(--line); border-radius: 2px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.15s linear; }
+.state { display: flex; justify-content: space-between; gap: 1rem; min-height: 3rem; margin-top: 0.625rem; }
+.status { max-width: 40rem; font-weight: 600; }
+.count { flex: none; font-family: var(--mono); font-size: 0.875rem; color: var(--text-2); text-align: right; white-space: nowrap; }
+
+/* The file list, as a details view. */
+.files { margin-top: 0.75rem; border-top: 1px solid var(--line); }
+.cols, .row { display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem 3.5rem 3rem; align-items: center; column-gap: 0.75rem; width: 100%; padding: 0 0.625rem; text-align: left; }
+.cols { min-height: 2rem; font-size: 0.8125rem; color: var(--text-2); border-bottom: 1px solid var(--line); }
+.cols span:nth-child(n+2), .row .sz, .row .ln { text-align: right; }
+.row { min-height: 3.25rem; border-radius: 4px; border: 1px solid transparent; }
+button.row:hover { background: #F3F3F3; }
+button.row.kin:hover { background: #EADDF8; }
+button.row.same:hover { background: #FFEFBD; }
+.row.sel, button.row.sel:hover { background: #E5F1FB; border-color: #9CC8EE; }
+.row.kin { background: #F2EAFB; }
+.row.same { background: #FFF6D6; }
+.nm { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+.nm svg { flex: none; width: 1.5rem; height: 1.75rem; overflow: visible; }
+.nm svg .arrow { display: none; }
+.row.linked .nm svg .arrow { display: inline; }
+.nm span { min-width: 0; }
+.nm b, .nm small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm b { font-weight: 400; font-size: 0.9375rem; line-height: 1.3; }
+.nm small { font-size: 0.8125rem; line-height: 1.3; color: var(--text-2); }
+.row .sz, .row .ln { font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.row .ln { font-weight: 600; }
+.row .dt { justify-self: end; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; font-size: 0.875rem; font-weight: 600; color: #fff; background: var(--accent); border-radius: 3px; }
+.row.linked .dt { background: var(--shared); }
+.row.linked .ln { color: var(--shared); }
+.row.dead .nm b { text-decoration: line-through; }
+.row.dead { color: #6E6E6E; }
+.row.dead .dt { visibility: hidden; }
+.row.dead svg { opacity: 0.45; }
+.fine { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--text-2); }
+
+/* ---------- caution bar ---------- */
+.infobar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.875rem; margin-top: 1.25rem; padding: 1.125rem 1.25rem; background: var(--caution-bg); border: 1px solid #EBD79A; border-radius: 6px; }
+.infobar svg { width: 1.5rem; height: 1.5rem; margin-top: 0.2rem; }
+.infobar .big { font-size: 1.1875rem; line-height: 1.4; font-weight: 600; }
+.infobar p + p { margin-top: 0.5rem; }
+.fit { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.fit .card { margin: 0; padding: 1rem 1.25rem 1.125rem; }
+.fit h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.375rem; }
+.fit li { position: relative; padding: 0.2rem 0 0.2rem 1.75rem; }
+.fit li::before { content: ""; position: absolute; left: 0.125rem; top: 0.55rem; width: 1rem; height: 1rem; background: no-repeat center / contain; }
+.fit .yes li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='%230F7B0F' stroke-width='2'/%3E%3C/svg%3E"); }
+.fit .no li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 3l10 10M13 3L3 13' fill='none' stroke='%23C42B1C' stroke-width='2'/%3E%3C/svg%3E"); }
+.after { margin-top: 1rem; max-width: 42rem; }
+
+/* ---------- setting rows ---------- */
+.rows > li, .rows > div { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 0.25rem 2rem; align-items: start; padding: 1rem 1.25rem; }
+.rows > * + * { border-top: 1px solid var(--line); }
+.rows h3, .rows dt { font-size: 1rem; font-weight: 600; }
+.rows p, .rows dd { color: var(--text-2); }
+.rows.stack > li { grid-template-columns: 1fr; }
+.rows .tag { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--text-2); }
+
+/* ---------- operations: text + a path figure ---------- */
+.op { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 1rem 2.5rem; align-items: start; }
+.op h2 { font: 600 1.75rem/1.2 var(--display); }
+.op h2 + p { margin-top: 0.5rem; color: var(--text-2); }
+.op p + p { margin-top: 0.5rem; color: var(--text-2); }
+.fig { background: var(--card); border: 1px solid var(--line); border-radius: 6px; font-size: 0.9375rem; }
+.fig > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; min-height: 2.75rem; padding: 0.5rem 1rem; }
+.fig > div + div { border-top: 1px solid var(--line); }
+.fig code { overflow-wrap: anywhere; }
+.fig .what { font-size: 0.8125rem; color: var(--text-2); text-align: right; }
+.fig .head { font-weight: 600; }
+.fig .head em { font-style: normal; color: var(--shared); }
+
+/* ---------- Explorer ---------- */
+.menu { padding: 0.25rem; background: #FCFCFC; border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); font-size: 0.875rem; }
+.menu li { display: flex; align-items: center; min-height: 2.125rem; padding: 0 0.75rem; border-radius: 4px; }
+.menu .title { gap: 0.5rem; font-weight: 600; background: #F0F0F0; }
+.menu .title img { width: 1rem; height: 1rem; }
+.menu .rule { min-height: 0; height: 1px; margin: 0.25rem 0; padding: 0; background: var(--line); }
+.badge-fig { display: flex; align-items: center; gap: 0.75rem; }
+.badge-fig svg { flex: none; width: 2.25rem; height: 2.625rem; overflow: visible; }
+
+/* ---------- command line ---------- */
+.cli > div { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0.125rem 2rem; padding: 0.875rem 1.25rem; }
+.cli > div + div { border-top: 1px solid var(--line); }
+.cli dt { font-family: var(--mono); font-size: 0.875rem; overflow-wrap: anywhere; }
+.cli dd { color: var(--text-2); }
+
+/* ---------- download ---------- */
+.dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem 2rem; align-items: center; padding: 1rem 1.25rem; }
+.dl > div + div { border-top: 1px solid var(--line); }
+.dl h3 { font-size: 1rem; font-weight: 600; }
+.dl p { color: var(--text-2); }
+.dl .btn { min-width: 9.5rem; }
+.sec .ver { margin-top: 0.875rem; }
+
+/* ---------- status bar ---------- */
+.statusbar { margin-top: 4rem; padding: 0.5rem 3.5rem 1.25rem; border-top: 1px solid var(--line); font-size: 0.875rem; max-width: none; }
+.statusbar ul { display: flex; flex-wrap: wrap; gap: 0 0.25rem; margin-left: -0.625rem; }
+.statusbar a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.625rem; color: var(--text); text-decoration: none; border-radius: 4px; }
+.statusbar a:hover { background: rgba(0, 0, 0, 0.05); }
+
+/* ---------- narrower windows ---------- */
+@media (max-width: 1100px) {
+  .page { padding: 2rem 2rem 0; }
+  .statusbar { padding-left: 2rem; padding-right: 2rem; }
 }
-.name.same, .name.kin { border-color: var(--ink); }
-.name.sel { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.name.dead { background: transparent; border: 3px dashed var(--ink); text-decoration: line-through; text-decoration-thickness: 2px; cursor: default; }
-.name.sel:focus-visible { outline-offset: 2px; }
-
-/* Middle: one line from every name to the data it opens. */
-.links { display: block; width: 100%; height: calc(var(--u) * 64); margin-top: var(--frame); overflow: visible; }
-.links path { fill: none; stroke: var(--ink); stroke-width: 4; vector-effect: non-scaling-stroke; }
-.links path.hot { stroke-width: 7; }
-.links path.dim { stroke-width: 2.5; }
-.links path.gone { display: none; }
-
-/* Right: the disk. 64 units tall, one unit per GB. */
-.disk { position: relative; height: calc(var(--u) * 64 + var(--frame) * 2); border: var(--frame) solid var(--ink); }
-.slot, .block {
-  position: absolute; left: 0; right: 0;
-  top: calc(var(--y) * var(--u)); height: calc(var(--s) * var(--u) - 3px);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-size: 13px; line-height: 1.2; font-weight: 650; text-align: center; white-space: nowrap;
+@media (max-width: 860px) {
+  .shell { display: block; }
+  /* The pane turns into a strip along the top, as it does in a narrow app window. */
+  .pane { position: sticky; top: 0; z-index: 5; max-height: none; overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0.5rem; background: #F3F3F3; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  [id] { scroll-margin-top: 4.5rem; }
+  .pane::-webkit-scrollbar { display: none; }
+  .pane ul { display: flex; gap: 2px; width: max-content; }
+  .pane a { margin: 0; padding: 0 0.75rem; white-space: nowrap; }
+  .pane a[aria-current]::before { left: 0.75rem; right: 0.75rem; top: auto; bottom: 0.25rem; width: auto; height: 3px; margin: 0; }
+  .pane .sep { display: none; }
+  .layer { border-left: 0; border-radius: 0; }
+  .top { grid-template-columns: 1fr; }
+  .op { grid-template-columns: 1fr; }
 }
-.slot { left: 5px; right: 5px; margin-top: 3px; height: calc(var(--s) * var(--u) - 9px); border: 3px dashed var(--ink); }
-.block { background: var(--ink); color: var(--paper); transition: opacity .25s; }
-.block b { font-size: 15px; font-weight: 800; }
-.block.mark { outline: 4px solid var(--paper); outline-offset: -9px; }
-.block.gone { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
-.block[hidden] { display: none; }
-.fine { margin-top: 10px; font-size: 13.5px; font-weight: 500; }
-
-@media (min-width: 420px) {
-  .wrap { padding: 0 20px; }
-  .demo { --lw: 56px; }
-  .name { font-size: 14.5px; padding-left: 16px; }
+@media (max-width: 640px) {
+  .page { padding: 1.5rem 1rem 0; }
+  .statusbar { padding-left: 1rem; padding-right: 1rem; margin-top: 3rem; }
+  .top h1 { font-size: 2.125rem; }
+  .top h1 img { width: 2.75rem; height: 2.75rem; }
+  .sec { padding-top: 2.75rem; }
+  .sec > h2, .op h2 { font-size: 1.5rem; }
+  .demo { margin-left: -0.25rem; margin-right: -0.25rem; padding: 0.875rem; }
+  .disk { height: 3.75rem; gap: 2px; padding: 2px; }
+  .seg { padding-left: 0.3rem; }
+  .seg span { display: none; }
+  .state { flex-direction: column; justify-content: flex-start; gap: 0.25rem; min-height: 6.5rem; }
+  .folderbox { flex-basis: 100%; }
+  .tools .btn { flex: 1 1 auto; }
+  .count { text-align: left; }
+  .cols, .row { grid-template-columns: minmax(0, 1fr) 3.25rem 2.5rem 1.75rem; column-gap: 0.5rem; padding: 0 0.25rem; }
+  .get .btn.accent { flex: 1 1 100%; }
+  .fit { grid-template-columns: 1fr; }
+  .rows > li, .rows > div, .cli > div, .dl > div { grid-template-columns: 1fr; }
+  .dl .btn { justify-self: start; }
+  .fig > div { grid-template-columns: 1fr; }
+  .fig .what { text-align: left; }
 }
-@media (min-width: 700px) {
-  .wrap { padding: 0 40px; }
-  .hero .wrap { padding-top: 40px; padding-bottom: 48px; }
-  .hero h1 { font-size: 64px; gap: 18px; }
-  .ico { width: 76px; height: 76px; border-radius: 18px; }
-  .lead { font-size: 24px; margin-top: 18px; }
-  .get { margin-top: 22px; }
-  .demo { margin-top: 36px; max-width: 620px; --u: 8px; --lw: 96px; }
-  .name { font-size: 16px; padding-left: 20px; }
-  .folder-name { font-size: 15px; }
-  .slot, .block { font-size: 14.5px; }
-  .block b { font-size: 18px; }
-  .status { font-size: 17px; }
-  .free { font-size: 15px; }
-  .free b { font-size: 30px; }
-  .bar .btn { padding: 0 22px; font-size: inherit; }
-  .status { min-height: 2.7em; }
-  .cols { font-size: 15px; }
-}
-@media (min-width: 1100px) {
-  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 600px; gap: 72px; align-items: center; min-height: min(100vh, 860px); }
-  .hero h1 { font-size: 84px; }
-  .ico { width: 96px; height: 96px; border-radius: 22px; }
-  .demo { margin-top: 0; }
-}
-
-/* ---------- the rest ---------- */
-.sec { padding: 44px 0 48px; }
-.sec h2 { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.015em; }
-.sec p { max-width: 40em; }
-.sec h2 + p { margin-top: 14px; }
-
-/* What else: a plain list of terms, ruled with thick lines. */
-.also { margin-top: 22px; border-bottom: 4px solid var(--ink); }
-.also div { padding: 14px 0 16px; border-top: 4px solid var(--ink); }
-.also dt { font-size: 22px; font-weight: 800; }
-.also dd { margin-top: 2px; max-width: 40em; }
-.also + p { margin-top: 16px; }
-
-/* When not to use it */
-.warn { background: var(--ink); color: var(--paper); }
-.warn :focus-visible { outline-color: var(--paper); }
-.warn .big { margin-top: 16px; font-size: 22px; line-height: 1.3; font-weight: 650; color: var(--coral); max-width: 30em; }
-.warn .big + p { margin-top: 14px; }
-.fit { display: grid; gap: 22px; margin-top: 26px; }
-.fit h3 { font-size: 18px; font-weight: 800; padding-bottom: 8px; border-bottom: 4px solid var(--paper); }
-.fit li { padding: 9px 0; border-bottom: 2px solid #55524C; }
-.fit + p { margin-top: 24px; }
-
-/* Requirements and download */
-.need { margin-top: 18px; max-width: 44em; }
-.need li { position: relative; padding: 8px 0 8px 26px; }
-.need li::before { content: ""; position: absolute; left: 0; top: 17px; width: 12px; height: 12px; background: var(--ink); }
-.dl { margin-top: 40px; }
-.dl .get { margin-top: 16px; }
-.dl-list { margin-top: 16px; display: grid; gap: 14px; }
-.dl .ver { margin-top: 12px; }
-.dl-list p { margin-top: 6px; font-size: 15.5px; }
-
-footer { background: var(--ink); color: #fff; }
-footer .wrap { padding-top: 26px; padding-bottom: 34px; }
-footer ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
-footer a { display: inline-flex; align-items: center; min-width: 44px; min-height: 48px; font-weight: 600; }
-footer :focus-visible { outline-color: #fff; }
-
-@media (min-width: 700px) {
-  body { font-size: 18px; }
-  .sec { padding: 72px 0 80px; }
-  .sec h2 { font-size: 44px; }
-  .also div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 18px 0 20px; }
-  .also dt { font-size: 26px; }
-  .also dd { margin-top: 0; }
-  .warn .big { font-size: 30px; }
-  .fit { grid-template-columns: 1fr 1fr; gap: 48px; max-width: 900px; }
-  .dl-list { grid-template-columns: repeat(2, minmax(0, 360px)); gap: 40px; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .block, .block.gone { transition: none; }
+  html { scroll-behavior: auto; }
+  .seg, .prog i { transition: none; }
 }
 </style>
 </head>
 <body>
 
-<main>
-<section class="hero">
-  <div class="wrap">
-    <div class="intro">
-      <h1><span class="ico"><img src="assets/icon.webp" alt="" width="192" height="192"></span>PowerLink</h1>
-      <p class="lead">Finds identical files and replaces the copies with hardlinks. Every path keeps working, and the data is on disk once.</p>
-      <div class="get desk">
-        <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Download for Windows</a>
-        <a class="plain" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
-        <a class="plain" href="https://github.com/dawidope/PowerLink">GitHub</a>
-        <p class="get-note">Free and open source.</p>
-      </div>
-      <div class="get touch">
-        <a class="btn" href="https://github.com/dawidope/PowerLink"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>View on GitHub</a>
-        <p class="get-note">A free Windows app. Download it on your PC.</p>
-      </div>
-      <!-- The number is replaced on every deploy, see .github/workflows/site.yml. -->
-      <p class="ver"><span>Version <span data-version>0.7.0</span>, pre-release</span> <a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></p>
-    </div>
+<header class="titlebar">
+  <img src="assets/icon.webp" alt="" width="20" height="20">
+  <span>PowerLink</span>
+  <a href="https://github.com/dawidope/PowerLink">GitHub</a>
+</header>
 
-    <!-- The disk model. Written in its "after" state, so it reads the same with scripts off. -->
-    <div class="demo" id="demo">
-      <h2 class="vh">How it works, on an example disk</h2>
-      <div class="bar">
-        <button class="btn" id="act" type="button" hidden>Scan</button>
-        <button class="btn line" id="del" type="button" aria-keyshortcuts="Delete" hidden>Delete name</button>
-      </div>
-      <p class="status" id="status" role="status">After PowerLink: all 6 names still open their files, 3 of them share one 12 GB file, and 24 GB is free again.</p>
-      <div class="cols"><span>Names</span><p class="free"><span class="vh">Disk: </span><b id="free">30 GB free</b> of 64 GB</p></div>
-      <div class="model">
-        <ul class="names" id="names">
-          <li class="folder"><span class="folder-name"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h6l2 2h8v12H0z"/></svg>pipeline-a</span>
-            <ul>
-              <li><span class="name">model-a.safetensors</span></li>
-              <li><span class="name">encoder.safetensors</span></li>
-            </ul>
-          </li>
-          <li class="folder"><span class="folder-name"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h6l2 2h8v12H0z"/></svg>pipeline-b</span>
-            <ul>
-              <li><span class="name">model-b.safetensors</span></li>
-              <li><span class="name">encoder.safetensors</span></li>
-            </ul>
-          </li>
-          <li class="folder"><span class="folder-name"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h6l2 2h8v12H0z"/></svg>pipeline-c</span>
-            <ul>
-              <li><span class="name">model-c.safetensors</span></li>
-              <li><span class="name">encoder.safetensors</span></li>
-            </ul>
-          </li>
-        </ul>
-        <svg class="links" id="links" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 7.1C55 7.1 45 4 100 4"/>
-          <path d="M0 14.7C55 14.7 45 11 100 11"/>
-          <path d="M0 28.43C55 28.43 45 23 100 23"/>
-          <path d="M0 36.03C55 36.03 45 14 100 14"/>
-          <path d="M0 49.77C55 49.77 45 42 100 42"/>
-          <path d="M0 57.37C55 57.37 45 17 100 17"/>
-        </svg>
-        <div class="disk" id="disk" aria-hidden="true">
-          <div class="slot" style="--y:0;--s:8">8 GB free</div>
-          <div class="slot" style="--y:8;--s:12">12 GB free</div>
-          <div class="slot" style="--y:20;--s:6">6 GB free</div>
-          <div class="slot" style="--y:26;--s:12">12 GB free</div>
-          <div class="slot" style="--y:38;--s:8">8 GB free</div>
-          <div class="slot" style="--y:46;--s:12">12 GB free</div>
-          <div class="slot" style="--y:58;--s:6">6 GB free</div>
-          <div class="block" style="--y:0;--s:8"><b>8 GB</b><span></span></div>
-          <div class="block" style="--y:8;--s:12"><b>12 GB</b><span>3 names</span></div>
-          <div class="block" style="--y:20;--s:6"><b>6 GB</b><span></span></div>
-          <div class="block" style="--y:26;--s:12" hidden><b>12 GB</b><span></span></div>
-          <div class="block" style="--y:38;--s:8"><b>8 GB</b><span></span></div>
-          <div class="block" style="--y:46;--s:12" hidden><b>12 GB</b><span></span></div>
-        </div>
-      </div>
-      <p class="fine">Example files and sizes, not a scan of your disk.</p>
+<div class="shell">
+<nav class="pane" id="pane" aria-label="On this page">
+  <ul>
+    <li><a href="#deduplicate">Deduplicate</a></li>
+    <li><a href="#when-not">When not to use it</a></li>
+    <li><a href="#clone">Clone</a></li>
+    <li><a href="#junction">Junction</a></li>
+    <li><a href="#inspect">Inspect</a></li>
+    <li><a href="#explorer">Explorer</a></li>
+    <li><a href="#cli">Command line</a></li>
+    <li class="sep" role="presentation"></li>
+    <li><a href="#requirements">Requirements</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+</nav>
+
+<div class="layer">
+<main class="page">
+
+<section class="top">
+  <div>
+    <h1><img src="assets/icon.webp" alt="" width="192" height="192">PowerLink</h1>
+    <p class="lead">Finds identical files and replaces the copies with hardlinks. Every path keeps working, and the data is on disk once.</p>
+  </div>
+  <div>
+    <div class="get desk">
+      <a class="btn accent" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Download for Windows</a>
+      <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
     </div>
+    <div class="get touch">
+      <a class="btn accent" href="https://github.com/dawidope/PowerLink">View on GitHub</a>
+    </div>
+    <p class="get-note desk">Free and open source. The installer is not code-signed yet.</p>
+    <p class="get-note touch">A free Windows app. Download it on your PC. The installer is not code-signed yet.</p>
+    <!-- The number is replaced on every deploy, see .github/workflows/site.yml. -->
+    <p class="ver"><span>Version <span data-version>0.7.0</span>, pre-release</span> <a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></p>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wrap">
-    <h2>What else it does</h2>
-    <dl class="also">
-      <div><dt>Clone</dt><dd>Mirrors a folder tree where every file is a hardlink back to the source, so the second tree takes no extra space.</dd></div>
-      <div><dt>Junction</dt><dd>Makes a folder appear at a second path while its contents stay where they are. No admin rights and no Developer Mode needed.</dd></div>
-      <div><dt>Inspect</dt><dd>A read-only scan that lists every hardlink group and every junction in a folder. Useful before you delete something you think is a copy.</dd></div>
-      <div><dt>Explorer menu</dt><dd>The same operations in the right-click menu and on right-drag, plus an optional badge on files that are hardlinks. All of it is off until you turn it on in Settings.</dd></div>
-    </dl>
-    <p>There is also a command-line tool with a counterpart for every operation in the app.</p>
+<!-- The disk model. Written in its "after" state, so it reads the same with scripts off. -->
+<section class="demo" id="deduplicate">
+  <div class="demo-head">
+    <h2>Deduplicate, on an example disk</h2>
   </div>
-</section>
-
-<section class="sec warn">
-  <div class="wrap">
-    <h2>When not to use it</h2>
-    <p class="big">A hardlink is not a copy. It is one file under several names, so a change made through one name can show up under all of them.</p>
-    <p>Use PowerLink only on files nobody edits. And a cloned folder is not a backup: edit a file in the clone and the source changes too.</p>
-    <div class="fit">
-      <div>
-        <h3>Fine to deduplicate</h3>
-        <ul>
-          <li>Model weights and checkpoints</li>
-          <li>Installers and ISOs</li>
-          <li>Downloaded datasets</li>
-          <li>Photo and video archives</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Leave these alone</h3>
-        <ul>
-          <li>Documents you work on</li>
-          <li>Databases</li>
-          <li>VM disks</li>
-          <li>App and game folders that update themselves</li>
-        </ul>
-      </div>
-    </div>
-    <p>The README shows <a href="https://github.com/dawidope/PowerLink#hardlinks-what-they-are-and-when-not-to-use-them">what an edit does to a hardlinked file</a> and how to make one name independent again.</p>
+  <div class="tools">
+    <p class="folderbox"><span>Folder to scan</span> D:\models</p>
+    <button class="btn accent" id="act" type="button" hidden>Scan</button>
+    <button class="btn" id="del" type="button" aria-keyshortcuts="Delete" aria-disabled="true" hidden>Delete name</button>
   </div>
-</section>
 
-<section class="sec">
-  <div class="wrap">
-    <h2>Requirements and limits</h2>
-    <ul class="need">
-      <li>Windows 10 version 1809 or later.</li>
-      <li>NTFS only. FAT and exFAT drives are rejected, and ReFS is not supported.</li>
-      <li>Hardlinks can't cross volumes, so the files have to be on the same one.</li>
-      <li>Symlinks are not supported.</li>
-      <li>This is a pre-release.</li>
-      <li>The installer is not code-signed yet, so Windows shows a warning on first run. Choose More info, then Run anyway.</li>
+  <div class="vol">
+    <span>Example disk (D:)</span>
+    <p class="free" id="freebox"><b id="free">30 GB free</b> of 64 GB</p>
+  </div>
+  <div class="disk" id="disk" aria-hidden="true">
+    <div class="seg" style="--s:8"><b>A</b><span>8 GB</span></div>
+    <div class="seg shared" style="--s:12"><b>B</b><span>12 GB, 3 names</span></div>
+    <div class="seg" style="--s:6"><b>C</b><span>6 GB</span></div>
+    <div class="seg free" style="--s:12"><b>D</b><span>12 GB</span></div>
+    <div class="seg" style="--s:8"><b>E</b><span>8 GB</span></div>
+    <div class="seg free" style="--s:12"><b>F</b><span>12 GB</span></div>
+    <div class="seg free" style="--s:6"></div>
+  </div>
+
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+  <div class="state">
+    <p class="status" id="status" role="status">After PowerLink: all 6 names still open their files, 3 of them share one 12 GB file, and 24 GB is free again.</p>
+    <p class="count" id="count" aria-hidden="true"></p>
+  </div>
+
+  <div class="files">
+    <div class="cols" aria-hidden="true"><span>Name</span><span>Size</span><span>Links</span><span>Data</span></div>
+    <ul id="names">
+      <li><div class="row"><span class="nm"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use class="arrow" href="#i-arrow"/></svg><span><b>model-a.safetensors</b><small>D:\models\pipeline-a</small></span></span><span class="sz">8 GB</span><span class="ln">1</span><span class="dt">A</span></div></li>
+      <li><div class="row linked"><span class="nm"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use class="arrow" href="#i-arrow"/></svg><span><b>encoder.safetensors</b><small>D:\models\pipeline-a</small></span></span><span class="sz">12 GB</span><span class="ln">3</span><span class="dt">B</span></div></li>
+      <li><div class="row"><span class="nm"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use class="arrow" href="#i-arrow"/></svg><span><b>model-b.safetensors</b><small>D:\models\pipeline-b</small></span></span><span class="sz">6 GB</span><span class="ln">1</span><span class="dt">C</span></div></li>
+      <li><div class="row linked"><span class="nm"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use class="arrow" href="#i-arrow"/></svg><span><b>encoder.safetensors</b><small>D:\models\pipeline-b</small></span></span><span class="sz">12 GB</span><span class="ln">3</span><span class="dt">B</span></div></li>
+      <li><div class="row"><span class="nm"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use class="arrow" href="#i-arrow"/></svg><span><b>model-c.safetensors</b><small>D:\models\pipeline-c</small></span></span><span class="sz">8 GB</span><span class="ln">1</span><span class="dt">E</span></div></li>
+      <li><div class="row linked"><span class="nm"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use class="arrow" href="#i-arrow"/></svg><span><b>encoder.safetensors</b><small>D:\models\pipeline-c</small></span></span><span class="sz">12 GB</span><span class="ln">3</span><span class="dt">B</span></div></li>
     </ul>
+  </div>
+  <p class="fine">Example files and sizes, not a scan of your disk. Links is the number of names a file has, and Data is its block on the bar above. The red arrow is the badge PowerLink can add in Explorer to files that are hardlinks.</p>
+</section>
 
-    <div class="dl" id="download">
-      <h2>Download</h2>
-      <div class="dl-list">
-        <div>
-          <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Installer</a>
-          <p>PowerLink-win-Setup.exe, about 80 MB. Installs for the current user, no admin needed.</p>
-        </div>
-        <div>
-          <a class="btn line" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
-          <p>PowerLink-win-Portable.zip, about 80 MB. Extract it anywhere and run PowerLink.exe.</p>
-        </div>
-      </div>
-      <p class="ver"><span>Version <span data-version>0.7.0</span>, pre-release</span> <a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></p>
+<section class="sec" id="when-not">
+  <h2>When not to use it</h2>
+  <div class="infobar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 22.5 21h-21z" fill="#8A5200"/><path d="M12 9v6M12 17.2v1.6" stroke="#fff" stroke-width="2"/></svg>
+    <div>
+      <p class="big">A hardlink is not a copy. It is one file under several names, so a change made through one name can show up under all of them.</p>
+      <p>Use PowerLink only on files nobody edits. And a cloned folder is not a backup: edit a file in the clone and the source changes too.</p>
     </div>
   </div>
+  <div class="fit">
+    <div class="card yes">
+      <h3>Fine to deduplicate</h3>
+      <ul>
+        <li>Model weights and checkpoints</li>
+        <li>Installers and ISOs</li>
+        <li>Downloaded datasets</li>
+        <li>Photo and video archives</li>
+      </ul>
+    </div>
+    <div class="card no">
+      <h3>Leave these alone</h3>
+      <ul>
+        <li>Documents you work on</li>
+        <li>Databases</li>
+        <li>VM disks</li>
+        <li>App and game folders that update themselves</li>
+      </ul>
+    </div>
+  </div>
+  <p class="after">The README shows <a href="https://github.com/dawidope/PowerLink#hardlinks-what-they-are-and-when-not-to-use-them">what an edit does to a hardlinked file</a> and how to make one name independent again.</p>
 </section>
+
+<section class="sec op" id="clone">
+  <div>
+    <h2>Clone</h2>
+    <p>Mirrors a folder tree where every file is a hardlink back to the source, so the second tree takes no extra space. Both trees have to be on the same volume.</p>
+  </div>
+  <div class="fig">
+    <div><code>D:\models\pipeline-a</code><span class="what">source</span></div>
+    <div><code>D:\work\pipeline-a</code><span class="what">clone, zero extra bytes</span></div>
+  </div>
+</section>
+
+<section class="sec op" id="junction">
+  <div>
+    <h2>Junction</h2>
+    <p>Makes a folder appear at a second path while its contents stay where they are. No admin rights and no Developer Mode needed.</p>
+  </div>
+  <div class="fig">
+    <div><code>C:\tools\models</code><span class="what">the junction appears here</span></div>
+    <div><code>D:\models</code><span class="what">the contents stay here</span></div>
+  </div>
+</section>
+
+<section class="sec op" id="inspect">
+  <div>
+    <h2>Inspect</h2>
+    <p>A read-only scan that lists every hardlink group and every junction in a folder. Useful before you delete something you think is a copy.</p>
+  </div>
+  <div class="fig">
+    <div class="head"><span>3 links, 12 GB, <em>saves 24 GB</em></span></div>
+    <div><code>D:\models\pipeline-a\encoder.safetensors</code></div>
+    <div><code>D:\models\pipeline-b\encoder.safetensors</code></div>
+    <div><code>D:\models\pipeline-c\encoder.safetensors</code></div>
+  </div>
+</section>
+
+<section class="sec" id="explorer">
+  <h2>Explorer</h2>
+  <p>The same operations in the right-click menu and on right-drag. All of it is off until you turn it on in Settings, one part at a time.</p>
+  <div class="op" style="margin-top:1.25rem">
+    <ul class="card rows stack" style="margin-top:0">
+      <li><h3>Classic context menu <span class="tag">No admin needed</span></h3><p>Up to eight commands on right-click, flat or grouped in one PowerLink submenu.</p></li>
+      <li><h3>Drag and drop <span class="tag">No admin needed</span></h3><p>Right-drag files or folders onto a folder to hardlink them, clone a tree or make a junction there.</p></li>
+      <li><h3>Windows 11 menu <span class="tag">Experimental, needs Developer Mode</span></h3><p>A PowerLink submenu in the top section of the Windows 11 menu.</p></li>
+      <li><h3>Overlay badge <span class="tag">Needs admin to install</span></h3>
+        <div class="badge-fig"><svg viewBox="0 0 24 28" aria-hidden="true"><use href="#i-file"/><use href="#i-arrow"/></svg><p>A small red arrow on the icon of every file that is a hardlink.</p></div></li>
+    </ul>
+    <!-- A drawing of the grouped menu, with the commands the app adds. -->
+    <ul class="menu" aria-label="Commands in the PowerLink menu">
+      <li class="title"><img src="assets/icon.webp" alt="" width="16" height="16">PowerLink</li>
+      <li>Pick as link source</li>
+      <li>Drop as hardlink here</li>
+      <li>Drop as junction here</li>
+      <li class="rule" role="presentation"></li>
+      <li>Show hardlinks</li>
+      <li>Inspect for hardlinks</li>
+      <li class="rule" role="presentation"></li>
+      <li>Deduplicate folder</li>
+      <li>Clone folder (hardlinks)</li>
+      <li>Create junction pointing at this folder</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="cli">
+  <h2>Command line</h2>
+  <p>PowerLink.Cli.exe ships next to the app, with a counterpart for every operation.</p>
+  <dl class="card cli">
+    <div><dt>scan D:\models</dt><dd>A dry run: prints duplicate groups and wasted bytes.</dd></div>
+    <div><dt>dedup D:\models --execute</dt><dd>Scans, then replaces duplicates with hardlinks.</dd></div>
+    <div><dt>clone D:\models\pipeline-a D:\work\pipeline-a --dry-run</dt><dd>Mirrors a folder, or links a single file.</dd></div>
+    <div><dt>show-links D:\models\pipeline-a\encoder.safetensors</dt><dd>Lists every path on the volume that shares this file's data.</dd></div>
+  </dl>
+</section>
+
+<section class="sec" id="requirements">
+  <h2>Requirements and limits</h2>
+  <dl class="card rows">
+    <div><dt>Windows</dt><dd>Windows 10 version 1809 or later.</dd></div>
+    <div><dt>File system</dt><dd>NTFS only. FAT and exFAT drives are rejected, and ReFS is not supported.</dd></div>
+    <div><dt>Volumes</dt><dd>Hardlinks can't cross volumes, so the files have to be on the same one.</dd></div>
+    <div><dt>Symlinks</dt><dd>Not supported.</dd></div>
+    <div><dt>Status</dt><dd>This is a pre-release.</dd></div>
+    <div><dt>Signing</dt><dd>The installer is not code-signed yet, so Windows shows a warning on first run. Choose More info, then Run anyway.</dd></div>
+  </dl>
+</section>
+
+<section class="sec" id="download">
+  <h2>Download</h2>
+  <div class="card dl">
+    <div>
+      <div><h3>Installer</h3><p>PowerLink-win-Setup.exe, about 80 MB. Installs for the current user, no admin needed.</p></div>
+      <a class="btn accent" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Installer</a>
+    </div>
+    <div>
+      <div><h3>Portable zip</h3><p>PowerLink-win-Portable.zip, about 80 MB. Extract it anywhere and run PowerLink.exe.</p></div>
+      <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
+    </div>
+  </div>
+  <p class="ver"><span>Version <span data-version>0.7.0</span>, pre-release</span> <a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></p>
+</section>
+
 </main>
 
-<footer>
-  <div class="wrap">
-    <ul>
-      <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
-      <li><a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></li>
-      <li><a href="https://github.com/dawidope/PowerLink/blob/main/LICENSE">MIT license</a></li>
-      <li><a href="https://github.com/dawidope">Made by Dawid</a></li>
-      <li><a href="https://elph.dev">elph.dev</a></li>
-      <li><a href="privacy/">Privacy</a></li>
-    </ul>
-  </div>
+<footer class="statusbar">
+  <ul>
+    <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
+    <li><a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></li>
+    <li><a href="https://github.com/dawidope/PowerLink/blob/main/LICENSE">MIT license</a></li>
+    <li><a href="https://github.com/dawidope">Made by Dawid</a></li>
+    <li><a href="https://elph.dev">elph.dev</a></li>
+    <li><a href="privacy/">Privacy</a></li>
+  </ul>
 </footer>
+</div>
+</div>
+
+<!-- Own drawings: a file icon and the hardlink badge. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-file" viewBox="0 0 24 28"><path d="M4.5 1.5h10l6 6v19h-16z" fill="#fff" stroke="#8E8E8E"/><path d="M14.5 1.5v6h6" fill="#EDEDED" stroke="#8E8E8E"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 28"><rect x="0.5" y="16.5" width="11" height="11" rx="1.5" fill="#fff" stroke="#B9B9B9"/><path d="M3.2 24.8c.3-3 2-4.6 4.6-4.9M5.4 19.2l2.9.6-.9 2.8" fill="none" stroke="#C42B1C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
 
 <script>
-/* The disk model: six names, six blocks of data. A name is a line to a block;
-   a block lives as long as at least one name leads to it. Everything on screen
-   is drawn from that. One unit of height is one GB. */
+/* The disk model: six names, six blocks of data. Every name points at a block;
+   a block stays on the disk as long as at least one name points at it.
+   Everything on screen is drawn from that state. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var DISK = 64;
-  var FOLDERS = ["pipeline-a", "pipeline-b", "pipeline-c"];
-  /* file, folder, what the bytes are, size in GB, where its own block sits on the disk */
+  var DISK = 64, LETTER = "ABCDEF";
+  /* file, folder, what the bytes are, size in GB */
   var FILES = [
-    { file: "model-a.safetensors", folder: 0, data: "a",   size: 8,  home: 0 },
-    { file: "encoder.safetensors", folder: 0, data: "enc", size: 12, home: 8 },
-    { file: "model-b.safetensors", folder: 1, data: "b",   size: 6,  home: 20 },
-    { file: "encoder.safetensors", folder: 1, data: "enc", size: 12, home: 26 },
-    { file: "model-c.safetensors", folder: 2, data: "c",   size: 8,  home: 38 },
-    { file: "encoder.safetensors", folder: 2, data: "enc", size: 12, home: 46 }
+    { file: "model-a.safetensors", folder: "pipeline-a", data: "a",   size: 8 },
+    { file: "encoder.safetensors", folder: "pipeline-a", data: "enc", size: 12 },
+    { file: "model-b.safetensors", folder: "pipeline-b", data: "b",   size: 6 },
+    { file: "encoder.safetensors", folder: "pipeline-b", data: "enc", size: 12 },
+    { file: "model-c.safetensors", folder: "pipeline-c", data: "c",   size: 8 },
+    { file: "encoder.safetensors", folder: "pipeline-c", data: "enc", size: 12 }
   ];
-  /* Centre of each name label, in the same units (see the .folder rules in the CSS). */
-  var LABEL_Y = FILES.map(function (f, i) { return f.folder * (DISK / 3) + (i % 2 ? 14.7 : 7.1); });
-
-  var act = $("act"), del = $("del"), statusEl = $("status"), freeEl = $("free");
-  var paths = [].slice.call($("links").querySelectorAll("path"));
-  var blockEls = [].slice.call($("disk").querySelectorAll(".block"));
+  var act = $("act"), del = $("del"), statusEl = $("status"), countEl = $("count");
+  var freeEl = $("free"), freeBox = $("freebox"), prog = $("prog");
+  var segs = [].slice.call($("disk").children).slice(0, FILES.length);
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var s, busy = false;
 
-  /* Names become buttons only now, so that without scripts they are plain text. */
-  var nameEls = [].slice.call($("names").querySelectorAll(".name")).map(function (span, i) {
+  /* Rows become buttons only now, so that without scripts they are plain text. */
+  var rows = [].slice.call($("names").querySelectorAll(".row")).map(function (div, i) {
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "name";
-    b.innerHTML = "<span></span><span class=\"vh\"></span>";
-    b.firstChild.textContent = FILES[i].file;
+    b.className = "row";
+    b.innerHTML = div.innerHTML + "<span class=\"vh\"></span>";
     b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function () { pick(i); });
     b.addEventListener("keydown", function (e) {
       if (e.key === "Delete" && s.alive[i]) { e.preventDefault(); remove(i); }
     });
-    span.parentNode.replaceChild(b, span);
+    div.parentNode.replaceChild(b, div);
     return b;
   });
 
-  /* ---- state ---- */
-  var s;                 // stage, alive[name], block[name], picked
-  var now = { end: [], top: [], free: 0 };   // what is drawn right this moment
-  var busy = false, raf = 0, pending = null;
-
   function reset() {
-    s = {
-      stage: "start",
-      alive: FILES.map(function () { return true; }),
-      block: FILES.map(function (f, i) { return i; }),
-      picked: -1
-    };
+    s = { stage: "start", picked: -1,
+          alive: FILES.map(function () { return true; }),
+          block: FILES.map(function (f, i) { return i; }) };
   }
   function namesOf(block) {
     var out = [];
@@ -456,10 +578,7 @@ footer :focus-visible { outline-color: #fff; }
   /* Groups of names whose bytes are identical but still sit in separate blocks. */
   function duplicates() {
     var by = {};
-    FILES.forEach(function (f, i) {
-      if (!s.alive[i]) return;
-      (by[f.data] = by[f.data] || []).push(i);
-    });
+    FILES.forEach(function (f, i) { if (s.alive[i]) (by[f.data] = by[f.data] || []).push(i); });
     return Object.keys(by).map(function (k) { return by[k]; }).filter(function (g) {
       return g.some(function (i) { return s.block[i] !== s.block[g[0]]; });
     });
@@ -475,93 +594,50 @@ footer :focus-visible { outline-color: #fff; }
   }
   function say(text) { statusEl.textContent = text; }
   function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function disable(btn, off) { if (off) btn.setAttribute("aria-disabled", "true"); else btn.removeAttribute("aria-disabled"); }
 
-  /* ---- drawing ---- */
-  /* Where the line of name i should end: inside its block, spread out if the block has several names. */
-  function lineEnd(i, tops) {
-    var b = s.block[i], group = namesOf(b), n = group.length, k = group.indexOf(i);
-    var size = FILES[b].size;
-    return tops[b] + size / 2 + (n > 1 ? (k - (n - 1) / 2) * Math.min(3, (size - 4) / (n - 1)) : 0);
-  }
-  function draw() {
-    paths.forEach(function (p, i) {
-      var y = LABEL_Y[i], e = now.end[i];
-      p.setAttribute("d", "M0 " + y.toFixed(2) + "C55 " + y.toFixed(2) + " 45 " + e.toFixed(2) + " 100 " + e.toFixed(2));
-    });
-    blockEls.forEach(function (el, b) { el.style.setProperty("--y", now.top[b].toFixed(3)); });
-    freeEl.textContent = Math.round(now.free) + " GB free";
-  }
-  /* Bring classes, labels and buttons in line with the state, then move lines and blocks to their new places. */
-  function render(moving, snap) {
+  function render() {
     var marked = {};
     if (s.stage === "found") duplicates().forEach(function (g) { g.forEach(function (i) { marked[i] = 1; }); });
     var pickedBlock = s.picked >= 0 && s.alive[s.picked] ? s.block[s.picked] : -1;
 
-    nameEls.forEach(function (el, i) {
+    rows.forEach(function (el, i) {
       var alive = s.alive[i], n = namesOf(s.block[i]).length;
       el.classList.toggle("dead", !alive);
+      el.classList.toggle("linked", alive && n > 1);
       el.classList.toggle("sel", alive && i === s.picked);
       el.classList.toggle("kin", alive && i !== s.picked && s.block[i] === pickedBlock);
       el.classList.toggle("same", alive && !!marked[i]);
       el.setAttribute("aria-pressed", alive && i === s.picked ? "true" : "false");
-      if (alive) el.removeAttribute("aria-disabled"); else el.setAttribute("aria-disabled", "true");
-      el.lastChild.textContent = ", in " + FOLDERS[FILES[i].folder] + ", " + (alive
-        ? FILES[i].size + " GB, " + (n > 1 ? "one of " + n + " names for the same data" : "the only name for its data")
+      disable(el, !alive);
+      el.querySelector(".ln").textContent = alive ? n : "0";
+      el.querySelector(".dt").textContent = LETTER.charAt(s.block[i]);
+      el.lastChild.textContent = ", " + (alive
+        ? (n > 1 ? "one of " + n + " names for the same data" : "the only name for its data")
         : "deleted");
-      paths[i].classList.toggle("gone", !alive);
-      paths[i].classList.toggle("hot", alive && s.block[i] === pickedBlock);
-      paths[i].classList.toggle("dim", alive && pickedBlock >= 0 && s.block[i] !== pickedBlock);
     });
-
-    var target = { end: [], top: [], free: DISK - used() };
-    blockEls.forEach(function (el, b) {
-      var group = namesOf(b), into = moving && moving[b] !== undefined ? moving[b] : -1;
-      if (group.length || into >= 0) el.hidden = false;
-      el.classList.toggle("gone", !group.length && into < 0);
-      el.classList.toggle("mark", b === pickedBlock || group.some(function (i) { return marked[i]; }));
-      if (group.length) el.lastChild.textContent = group.length > 1 ? group.length + " names" : "";
-      target.top[b] = into >= 0 ? FILES[into].home : FILES[b].home;
+    segs.forEach(function (el, b) {
+      var group = namesOf(b);
+      el.classList.toggle("free", !group.length);
+      el.classList.toggle("shared", group.length > 1);
+      el.classList.toggle("dup", group.some(function (i) { return marked[i]; }));
+      el.classList.toggle("pick", b === pickedBlock);
+      el.lastChild.textContent = FILES[b].size + " GB" + (group.length > 1 ? ", " + group.length + " names" : "");
     });
-    FILES.forEach(function (f, i) { target.end[i] = s.alive[i] ? lineEnd(i, target.top) : now.end[i]; });
-
-    act.textContent = s.stage === "start" ? "Scan" : s.stage === "found" ? "Replace duplicates" : "Start again";
-    del.hidden = !(s.picked >= 0 && s.alive[s.picked]);
-
-    tween(target, snap, function () {
-      /* A block that slid into another one is now the same block: park it back home, out of sight. */
-      blockEls.forEach(function (el, b) {
-        if (!namesOf(b).length) { el.hidden = true; now.top[b] = FILES[b].home; }
-      });
-      draw();
-    });
-  }
-  /* The only animation loop on the page. It runs for one move and stops. */
-  function tween(target, snap, done) {
-    if (pending) { cancelAnimationFrame(raf); now = pending.target; pending.done(); pending = null; }
-    var from = { end: now.end.slice(), top: now.top.slice(), free: now.free };
-    var t0 = 0, ms = snap || still.matches ? 0 : 650;
-    function mix(a, b, k) { return a + (b - a) * k; }
-    function frame(t) {
-      if (!t0) t0 = t;
-      var k = ms ? Math.min(1, (t - t0) / ms) : 1;
-      var e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      now.end = target.end.map(function (v, i) { return mix(from.end[i], v, e); });
-      now.top = target.top.map(function (v, i) { return mix(from.top[i], v, e); });
-      now.free = mix(from.free, target.free, e);
-      draw();
-      if (k < 1) raf = requestAnimationFrame(frame); else { pending = null; done(); }
-    }
-    pending = { target: target, done: done };
-    if (ms) raf = requestAnimationFrame(frame); else frame(1);
+    var free = DISK - used();
+    freeEl.textContent = free + " GB free";
+    freeBox.classList.toggle("low", free / DISK < 0.1);   /* Windows turns a drive red below 10% free */
+    countEl.textContent = plural(s.alive.filter(Boolean).length, "name") + ", " + used() + " GB on disk";
+    act.textContent = s.stage === "start" ? "Scan" : s.stage === "found" ? "Replace duplicates with hardlinks" : "Start again";
+    disable(del, !(s.picked >= 0 && s.alive[s.picked]));
   }
 
-  /* ---- actions ---- */
   function scan() {
-    var live = [];
-    blockEls.forEach(function (el, b) { if (namesOf(b).length) live.push(el); });
+    var live = segs.filter(function (el, b) { return namesOf(b).length; });
     function finish() {
       busy = false;
-      act.removeAttribute("aria-disabled");
+      disable(act, false);
+      prog.style.width = "0";
       var groups = duplicates();
       if (!groups.length) {
         s.stage = "done";
@@ -575,25 +651,27 @@ footer :focus-visible { outline-color: #fff; }
       render();
     }
     if (still.matches) { finish(); return; }
-    /* Look at every block in turn, briefly. */
+    /* Hash every block in turn, briefly. */
     busy = true;
-    act.setAttribute("aria-disabled", "true");
-    say("Scanning.");
+    s.picked = -1;
+    render();
+    disable(act, true);
+    say("Hashing files.");
     var step = 0;
     (function next() {
-      if (step) live[step - 1].classList.remove("mark");
-      if (step === live.length) { finish(); return; }
-      live[step++].classList.add("mark");
-      setTimeout(next, 120);
+      if (step) live[step - 1].classList.remove("scan");
+      countEl.textContent = step + " / " + live.length + " files";
+      prog.style.width = (step / live.length * 100) + "%";
+      if (step === live.length) { setTimeout(finish, 200); return; }
+      live[step++].classList.add("scan");
+      setTimeout(next, 170);
     })();
   }
   function replace() {
-    var groups = duplicates(), freed = wasted(groups), moving = {}, shared = 0;
+    var groups = duplicates(), freed = wasted(groups), shared = 0;
     groups.forEach(function (g) {
       var keep = s.block[g[0]];
-      g.forEach(function (i) {
-        if (s.block[i] !== keep) { moving[s.block[i]] = keep; s.block[i] = keep; }
-      });
+      g.forEach(function (i) { s.block[i] = keep; });
       shared += g.length;
     });
     s.stage = "done";
@@ -601,7 +679,7 @@ footer :focus-visible { outline-color: #fff; }
     say(freed
       ? freed + " GB freed. All " + plural(left, "name") + " are still here; " + shared + " of them now share one file. Pick a name."
       : "No identical files left to replace.");
-    render(moving);
+    render();
   }
   function pick(i) {
     if (busy) return;
@@ -613,21 +691,21 @@ footer :focus-visible { outline-color: #fff; }
         ? "One of " + n + " names for the same " + size + " GB. Delete it and the data stays."
         : "The only name for this " + size + " GB. Delete it and the data goes too.");
     } else {
-      say("Pick a name to see what it leads to.");
+      say("Pick a name to see which block it points at.");
     }
     render();
   }
   function remove(i) {
     if (busy || !s.alive[i]) return;
-    var size = FILES[i].size;
+    var size = FILES[i].size, block = s.block[i];
     s.alive[i] = false;
     s.picked = -1;
-    var rest = namesOf(s.block[i]).length;
+    var rest = namesOf(block).length;
     say(rest
-      ? "Name deleted. The data stays: " + plural(rest, "other name") + " still " + (rest === 1 ? "leads" : "lead") + " to it."
+      ? "Name deleted. The data stays: " + plural(rest, "other name") + " still " + (rest === 1 ? "points" : "point") + " at it."
       : "Name deleted. It was the last name for this data, so " + size + " GB is free again.");
     render();
-    nameEls[i].focus();
+    rows[i].focus();
   }
 
   act.addEventListener("click", function () {
@@ -640,12 +718,45 @@ footer :focus-visible { outline-color: #fff; }
 
   /* Start in the "before" state: every name has its own block. */
   reset();
-  now.top = FILES.map(function (f) { return f.home; });
-  now.end = FILES.map(function (f, i) { return f.home + f.size / 2; });
-  now.free = DISK - used();
   act.hidden = false;
+  del.hidden = false;
   say("6 files in 3 folders. The disk is nearly full.");
-  render(null, true);
+  render();
+
+  /* Mark the section in view in the navigation pane. */
+  if ("IntersectionObserver" in window) {
+    var links = {}, pane = $("pane"), marked, clicked, seen = "deduplicate", atEnd = false;
+    [].forEach.call(pane.querySelectorAll("a"), function (a) { links[a.getAttribute("href").slice(1)] = a; });
+    var mark = function () {
+      var a = links[clicked || (atEnd ? "download" : seen)];
+      if (a === marked) return;
+      if (marked) marked.removeAttribute("aria-current");
+      a.setAttribute("aria-current", "true");
+      marked = a;
+      /* On a phone the pane is a row that scrolls sideways: keep the marked link in it. */
+      var strip = pane.getBoundingClientRect(), box = a.getBoundingClientRect();
+      if (pane.scrollWidth > pane.clientWidth) pane.scrollLeft += box.left - strip.left - (strip.width - box.width) / 2;
+    };
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) seen = e.target.id; });
+      mark();
+    }, { rootMargin: "-12% 0px -87% 0px" });
+    for (var id in links) io.observe($(id));
+    /* The last section is too short to reach the top, so the end of the page counts as it. */
+    new IntersectionObserver(function (entries) {
+      atEnd = entries[entries.length - 1].isIntersecting;
+      mark();
+    }).observe(document.querySelector("footer"));
+    /* A clicked link stays marked until the reader scrolls, even if its section can't reach the top. */
+    pane.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (a) { clicked = a.getAttribute("href").slice(1); mark(); }
+    });
+    ["wheel", "touchmove", "keydown"].forEach(function (type) {
+      addEventListener(type, function (e) { if (e.key !== "Enter") clicked = null; }, { passive: true });
+    });
+    mark();
+  }
 })();
 </script>
 </body>
