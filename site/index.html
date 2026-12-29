@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerLink: duplicate files become hardlinks, every path keeps working</title>
+<meta name="description" content="PowerLink is a free, open source Windows app that finds identical files and replaces the copies with NTFS hardlinks. Every path keeps working and the data is on disk once.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dawidope.github.io/PowerLink/">
+<meta property="og:title" content="PowerLink: duplicate files become hardlinks">
+<meta property="og:description" content="A free, open source Windows app. It finds identical files and replaces the copies with hardlinks: every path keeps working, the data is on disk once.">
+<meta property="og:image" content="https://dawidope.github.io/PowerLink/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Six file names tied by lines to four blocks of data on a disk. Three of the names share one block.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EF6F6C">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/ubuntu-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className = "js";</script>
+<style>
+/* ---------- font ---------- */
+@font-face {
+  font-family: "Ubuntu Sans";
+  src: url(assets/fonts/ubuntu-sans-latin.woff2) format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* ---------- base ---------- */
+:root {
+  --ink: #191919;
+  --paper: #FFF8EA;
+  --coral: #EF6F6C;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 400 17px/1.5 "Ubuntu Sans", Ubuntu, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+
+/* Pill buttons and links */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px;
+  border: 3px solid var(--ink); border-radius: 24px;
+  background: var(--ink); color: #fff;
+  font-weight: 650; text-decoration: none; white-space: nowrap;
+}
+.btn.line { background: transparent; color: var(--ink); }
+.btn svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+.btn[aria-disabled="true"] { cursor: default; }
+.plain { display: inline-flex; align-items: center; min-height: 48px; font-weight: 650; }
+
+/* ---------- first screen ---------- */
+.hero { background: var(--coral); }
+.hero .wrap { padding-top: 18px; padding-bottom: 28px; }
+.hero h1 { display: flex; align-items: center; gap: 12px; font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--paper); flex: none; }
+.ico img { display: block; width: 84%; height: 84%; }
+.lead { margin-top: 12px; font-size: 19px; line-height: 1.32; font-weight: 500; max-width: 26em; }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 14px; }
+.get-note { flex-basis: 100%; font-size: 14.5px; font-weight: 500; }
+/* A phone can't run it: the main button there goes to GitHub. */
+.get.touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .get.desk { display: none; }
+  .get.touch { display: flex; }
+}
+
+/* ---------- the disk model ---------- */
+.demo { margin-top: 16px; --u: 6.5px; --lw: 44px; --frame: 4px; }
+.bar { display: none; }
+.js .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; }
+.bar .btn { padding: 0 16px; font-size: 15.5px; }
+.free { grid-column: 3; font-size: 13.5px; line-height: 1.15; font-weight: 500; white-space: nowrap; }
+.free b { display: block; font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
+.status { margin-top: 8px; min-height: 2.7em; font-size: 15.5px; line-height: 1.35; font-weight: 600; }
+.cols, .model { display: grid; grid-template-columns: minmax(0, 1.5fr) var(--lw) minmax(0, 1fr); }
+.cols { margin-top: 6px; align-items: end; font-size: 14px; font-weight: 650; }
+.model { margin-top: 4px; }
+
+/* Left: the names, grouped by folder. Heights are in "GB units" so the lines can meet them. */
+.names { padding-top: var(--frame); }
+.folder { height: calc(var(--u) * 21.3333); }
+.folder-name { display: flex; align-items: center; gap: 6px; height: calc(var(--u) * 3.4); margin-bottom: calc(var(--u) * .2); font-size: 13.5px; font-weight: 650; white-space: nowrap; }
+.folder-name svg { width: 16px; height: 14px; fill: var(--ink); flex: none; }
+.folder li { height: calc(var(--u) * 7); margin-bottom: calc(var(--u) * .6); }
+.name {
+  display: flex; align-items: center; width: 100%; height: 100%;
+  padding: 0 6px 0 13px;
+  border: 3px solid var(--paper); border-radius: calc(var(--u) * 3.5);
+  background: var(--paper); color: var(--ink);
+  font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; text-align: left; white-space: nowrap;
+}
+.name.same, .name.kin { border-color: var(--ink); }
+.name.sel { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.name.dead { background: transparent; border: 3px dashed var(--ink); text-decoration: line-through; text-decoration-thickness: 2px; cursor: default; }
+.name.sel:focus-visible { outline-offset: 2px; }
+
+/* Middle: one line from every name to the data it opens. */
+.links { display: block; width: 100%; height: calc(var(--u) * 64); margin-top: var(--frame); overflow: visible; }
+.links path { fill: none; stroke: var(--ink); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.links path.hot { stroke-width: 7; }
+.links path.dim { stroke-width: 2.5; }
+.links path.gone { display: none; }
+
+/* Right: the disk. 64 units tall, one unit per GB. */
+.disk { position: relative; height: calc(var(--u) * 64 + var(--frame) * 2); border: var(--frame) solid var(--ink); }
+.slot, .block {
+  position: absolute; left: 0; right: 0;
+  top: calc(var(--y) * var(--u)); height: calc(var(--s) * var(--u) - 3px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 13px; line-height: 1.2; font-weight: 650; text-align: center; white-space: nowrap;
+}
+.slot { left: 5px; right: 5px; margin-top: 3px; height: calc(var(--s) * var(--u) - 9px); border: 3px dashed var(--ink); }
+.block { background: var(--ink); color: var(--paper); transition: opacity .25s; }
+.block b { font-size: 15px; font-weight: 800; }
+.block.mark { outline: 4px solid var(--paper); outline-offset: -9px; }
+.block.gone { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.block[hidden] { display: none; }
+.fine { margin-top: 10px; font-size: 13.5px; font-weight: 500; }
+
+@media (min-width: 420px) {
+  .wrap { padding: 0 20px; }
+  .demo { --lw: 56px; }
+  .name { font-size: 14.5px; padding-left: 16px; }
+}
+@media (min-width: 700px) {
+  .wrap { padding: 0 40px; }
+  .hero .wrap { padding-top: 40px; padding-bottom: 48px; }
+  .hero h1 { font-size: 64px; gap: 18px; }
+  .ico { width: 76px; height: 76px; border-radius: 18px; }
+  .lead { font-size: 24px; margin-top: 18px; }
+  .get { margin-top: 22px; }
+  .demo { margin-top: 36px; max-width: 620px; --u: 8px; --lw: 96px; }
+  .name { font-size: 16px; padding-left: 20px; }
+  .folder-name { font-size: 15px; }
+  .slot, .block { font-size: 14.5px; }
+  .block b { font-size: 18px; }
+  .status { font-size: 17px; }
+  .free { font-size: 15px; }
+  .free b { font-size: 30px; }
+  .bar .btn { padding: 0 22px; font-size: inherit; }
+  .status { min-height: 2.7em; }
+  .cols { font-size: 15px; }
+}
+@media (min-width: 1100px) {
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 600px; gap: 72px; align-items: center; min-height: min(100vh, 860px); }
+  .hero h1 { font-size: 84px; }
+  .ico { width: 96px; height: 96px; border-radius: 22px; }
+  .demo { margin-top: 0; }
+}
+
+/* ---------- the rest ---------- */
+.sec { padding: 44px 0 48px; }
+.sec h2 { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.015em; }
+.sec p { max-width: 40em; }
+.sec h2 + p { margin-top: 14px; }
+
+/* What else: a plain list of terms, ruled with thick lines. */
+.also { margin-top: 22px; border-bottom: 4px solid var(--ink); }
+.also div { padding: 14px 0 16px; border-top: 4px solid var(--ink); }
+.also dt { font-size: 22px; font-weight: 800; }
+.also dd { margin-top: 2px; max-width: 40em; }
+.also + p { margin-top: 16px; }
+
+/* When not to use it */
+.warn { background: var(--ink); color: var(--paper); }
+.warn :focus-visible { outline-color: var(--paper); }
+.warn .big { margin-top: 16px; font-size: 22px; line-height: 1.3; font-weight: 650; color: var(--coral); max-width: 30em; }
+.warn .big + p { margin-top: 14px; }
+.fit { display: grid; gap: 22px; margin-top: 26px; }
+.fit h3 { font-size: 18px; font-weight: 800; padding-bottom: 8px; border-bottom: 4px solid var(--paper); }
+.fit li { padding: 9px 0; border-bottom: 2px solid #55524C; }
+.fit + p { margin-top: 24px; }
+
+/* Requirements and download */
+.need { margin-top: 18px; max-width: 44em; }
+.need li { position: relative; padding: 8px 0 8px 26px; }
+.need li::before { content: ""; position: absolute; left: 0; top: 17px; width: 12px; height: 12px; background: var(--ink); }
+.dl { margin-top: 40px; }
+.dl .get { margin-top: 16px; }
+.dl-list { margin-top: 16px; display: grid; gap: 14px; }
+.dl-list p { margin-top: 6px; font-size: 15.5px; }
+
+footer { background: var(--ink); color: #fff; }
+footer .wrap { padding-top: 26px; padding-bottom: 34px; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
+footer a { display: inline-flex; align-items: center; min-width: 44px; min-height: 48px; font-weight: 600; }
+footer :focus-visible { outline-color: #fff; }
+
+@media (min-width: 700px) {
+  body { font-size: 18px; }
+  .sec { padding: 72px 0 80px; }
+  .sec h2 { font-size: 44px; }
+  .also div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 18px 0 20px; }
+  .also dt { font-size: 26px; }
+  .also dd { margin-top: 0; }
+  .warn .big { font-size: 30px; }
+  .fit { grid-template-columns: 1fr 1fr; gap: 48px; max-width: 900px; }
+  .dl-list { grid-template-columns: repeat(2, minmax(0, 360px)); gap: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block, .block.gone { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="intro">
+      <h1><span class="ico"><img src="assets/icon.webp" alt="" width="192" height="192"></span>PowerLink</h1>
+      <p class="lead">Finds identical files and replaces the copies with hardlinks. Every path keeps working, and the data is on disk once.</p>
+      <div class="get desk">
+        <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Download for Windows</a>
+        <a class="plain" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
+        <a class="plain" href="https://github.com/dawidope/PowerLink">GitHub</a>
+        <p class="get-note">Free and open source. Pre-release.</p>
+      </div>
+      <div class="get touch">
+        <a class="btn" href="https://github.com/dawidope/PowerLink"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>View on GitHub</a>
+        <p class="get-note">A free Windows app. Download it on your PC.</p>
+      </div>
+    </div>
+
+    <!-- The disk model. Written in its "after" state, so it reads the same with scripts off. -->
+    <div class="demo" id="demo">
+      <h2 class="vh">How it works, on an example disk</h2>
+      <div class="bar">
+        <button class="btn" id="act" type="button" hidden>Scan</button>
+        <button class="btn line" id="del" type="button" aria-keyshortcuts="Delete" hidden>Delete name</button>
+      </div>
+      <p class="status" id="status" role="status">After PowerLink: all 6 names still open their files, 3 of them share one 12 GB file, and 24 GB is free again.</p>
+      <div class="cols"><span>Names</span><p class="free"><span class="vh">Disk: </span><b id="free">30 GB free</b> of 64 GB</p></div>
+      <div class="model">
+        <ul class="names" id="names">
+          <li class="folder"><span class="folder-name"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h6l2 2h8v12H0z"/></svg>pipeline-a</span>
+            <ul>
+              <li><span class="name">model-a.safetensors</span></li>
+              <li><span class="name">encoder.safetensors</span></li>
+            </ul>
+          </li>
+          <li class="folder"><span class="folder-name"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h6l2 2h8v12H0z"/></svg>pipeline-b</span>
+            <ul>
+              <li><span class="name">model-b.safetensors</span></li>
+              <li><span class="name">encoder.safetensors</span></li>
+            </ul>
+          </li>
+          <li class="folder"><span class="folder-name"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 0h6l2 2h8v12H0z"/></svg>pipeline-c</span>
+            <ul>
+              <li><span class="name">model-c.safetensors</span></li>
+              <li><span class="name">encoder.safetensors</span></li>
+            </ul>
+          </li>
+        </ul>
+        <svg class="links" id="links" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 7.1C55 7.1 45 4 100 4"/>
+          <path d="M0 14.7C55 14.7 45 11 100 11"/>
+          <path d="M0 28.43C55 28.43 45 23 100 23"/>
+          <path d="M0 36.03C55 36.03 45 14 100 14"/>
+          <path d="M0 49.77C55 49.77 45 42 100 42"/>
+          <path d="M0 57.37C55 57.37 45 17 100 17"/>
+        </svg>
+        <div class="disk" id="disk" aria-hidden="true">
+          <div class="slot" style="--y:0;--s:8">8 GB free</div>
+          <div class="slot" style="--y:8;--s:12">12 GB free</div>
+          <div class="slot" style="--y:20;--s:6">6 GB free</div>
+          <div class="slot" style="--y:26;--s:12">12 GB free</div>
+          <div class="slot" style="--y:38;--s:8">8 GB free</div>
+          <div class="slot" style="--y:46;--s:12">12 GB free</div>
+          <div class="slot" style="--y:58;--s:6">6 GB free</div>
+          <div class="block" style="--y:0;--s:8"><b>8 GB</b><span></span></div>
+          <div class="block" style="--y:8;--s:12"><b>12 GB</b><span>3 names</span></div>
+          <div class="block" style="--y:20;--s:6"><b>6 GB</b><span></span></div>
+          <div class="block" style="--y:26;--s:12" hidden><b>12 GB</b><span></span></div>
+          <div class="block" style="--y:38;--s:8"><b>8 GB</b><span></span></div>
+          <div class="block" style="--y:46;--s:12" hidden><b>12 GB</b><span></span></div>
+        </div>
+      </div>
+      <p class="fine">Example files and sizes, not a scan of your disk.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>What else it does</h2>
+    <dl class="also">
+      <div><dt>Clone</dt><dd>Mirrors a folder tree where every file is a hardlink back to the source, so the second tree takes no extra space.</dd></div>
+      <div><dt>Junction</dt><dd>Makes a folder appear at a second path while its contents stay where they are. No admin rights and no Developer Mode needed.</dd></div>
+      <div><dt>Inspect</dt><dd>A read-only scan that lists every hardlink group and every junction in a folder. Useful before you delete something you think is a copy.</dd></div>
+      <div><dt>Explorer menu</dt><dd>The same operations in the right-click menu and on right-drag, plus an optional badge on files that are hardlinks. All of it is off until you turn it on in Settings.</dd></div>
+    </dl>
+    <p>There is also a command-line tool with a counterpart for every operation in the app.</p>
+  </div>
+</section>
+
+<section class="sec warn">
+  <div class="wrap">
+    <h2>When not to use it</h2>
+    <p class="big">A hardlink is not a copy. It is one file under several names, so a change made through one name can show up under all of them.</p>
+    <p>Use PowerLink only on files nobody edits. And a cloned folder is not a backup: edit a file in the clone and the source changes too.</p>
+    <div class="fit">
+      <div>
+        <h3>Fine to deduplicate</h3>
+        <ul>
+          <li>Model weights and checkpoints</li>
+          <li>Installers and ISOs</li>
+          <li>Downloaded datasets</li>
+          <li>Photo and video archives</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Leave these alone</h3>
+        <ul>
+          <li>Documents you work on</li>
+          <li>Databases</li>
+          <li>VM disks</li>
+          <li>App and game folders that update themselves</li>
+        </ul>
+      </div>
+    </div>
+    <p>The README shows <a href="https://github.com/dawidope/PowerLink#hardlinks-what-they-are-and-when-not-to-use-them">what an edit does to a hardlinked file</a> and how to make one name independent again.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Requirements and limits</h2>
+    <ul class="need">
+      <li>Windows 10 version 1809 or later.</li>
+      <li>NTFS only. FAT and exFAT drives are rejected, and ReFS is not supported.</li>
+      <li>Hardlinks can't cross volumes, so the files have to be on the same one.</li>
+      <li>Symlinks are not supported.</li>
+      <li>This is a pre-release.</li>
+      <li>The installer is not code-signed yet, so Windows shows a warning on first run. Choose More info, then Run anyway.</li>
+    </ul>
+
+    <div class="dl" id="download">
+      <h2>Download</h2>
+      <div class="dl-list">
+        <div>
+          <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Installer</a>
+          <p>PowerLink-win-Setup.exe, about 80 MB. Installs for the current user, no admin needed.</p>
+        </div>
+        <div>
+          <a class="btn line" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
+          <p>PowerLink-win-Portable.zip, about 80 MB. Extract it anywhere and run PowerLink.exe.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
+      <li><a href="https://github.com/dawidope/PowerLink/blob/main/LICENSE">MIT license</a></li>
+      <li><a href="https://github.com/dawidope">Made by Dawid</a></li>
+      <li><a href="https://elph.dev">elph.dev</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+/* The disk model: six names, six blocks of data. A name is a line to a block;
+   a block lives as long as at least one name leads to it. Everything on screen
+   is drawn from that. One unit of height is one GB. */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var DISK = 64;
+  var FOLDERS = ["pipeline-a", "pipeline-b", "pipeline-c"];
+  /* file, folder, what the bytes are, size in GB, where its own block sits on the disk */
+  var FILES = [
+    { file: "model-a.safetensors", folder: 0, data: "a",   size: 8,  home: 0 },
+    { file: "encoder.safetensors", folder: 0, data: "enc", size: 12, home: 8 },
+    { file: "model-b.safetensors", folder: 1, data: "b",   size: 6,  home: 20 },
+    { file: "encoder.safetensors", folder: 1, data: "enc", size: 12, home: 26 },
+    { file: "model-c.safetensors", folder: 2, data: "c",   size: 8,  home: 38 },
+    { file: "encoder.safetensors", folder: 2, data: "enc", size: 12, home: 46 }
+  ];
+  /* Centre of each name label, in the same units (see the .folder rules in the CSS). */
+  var LABEL_Y = FILES.map(function (f, i) { return f.folder * (DISK / 3) + (i % 2 ? 14.7 : 7.1); });
+
+  var act = $("act"), del = $("del"), statusEl = $("status"), freeEl = $("free");
+  var paths = [].slice.call($("links").querySelectorAll("path"));
+  var blockEls = [].slice.call($("disk").querySelectorAll(".block"));
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* Names become buttons only now, so that without scripts they are plain text. */
+  var nameEls = [].slice.call($("names").querySelectorAll(".name")).map(function (span, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "name";
+    b.innerHTML = "<span></span><span class=\"vh\"></span>";
+    b.firstChild.textContent = FILES[i].file;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { pick(i); });
+    b.addEventListener("keydown", function (e) {
+      if (e.key === "Delete" && s.alive[i]) { e.preventDefault(); remove(i); }
+    });
+    span.parentNode.replaceChild(b, span);
+    return b;
+  });
+
+  /* ---- state ---- */
+  var s;                 // stage, alive[name], block[name], picked
+  var now = { end: [], top: [], free: 0 };   // what is drawn right this moment
+  var busy = false, raf = 0, pending = null;
+
+  function reset() {
+    s = {
+      stage: "start",
+      alive: FILES.map(function () { return true; }),
+      block: FILES.map(function (f, i) { return i; }),
+      picked: -1
+    };
+  }
+  function namesOf(block) {
+    var out = [];
+    for (var i = 0; i < FILES.length; i++) if (s.alive[i] && s.block[i] === block) out.push(i);
+    return out;
+  }
+  function used() {
+    var gb = 0;
+    FILES.forEach(function (f, b) { if (namesOf(b).length) gb += f.size; });
+    return gb;
+  }
+  /* Groups of names whose bytes are identical but still sit in separate blocks. */
+  function duplicates() {
+    var by = {};
+    FILES.forEach(function (f, i) {
+      if (!s.alive[i]) return;
+      (by[f.data] = by[f.data] || []).push(i);
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).filter(function (g) {
+      return g.some(function (i) { return s.block[i] !== s.block[g[0]]; });
+    });
+  }
+  function wasted(groups) {
+    var gb = 0;
+    groups.forEach(function (g) {
+      var seen = {};
+      g.forEach(function (i) { seen[s.block[i]] = 1; });
+      gb += (Object.keys(seen).length - 1) * FILES[g[0]].size;
+    });
+    return gb;
+  }
+  function say(text) { statusEl.textContent = text; }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  /* ---- drawing ---- */
+  /* Where the line of name i should end: inside its block, spread out if the block has several names. */
+  function lineEnd(i, tops) {
+    var b = s.block[i], group = namesOf(b), n = group.length, k = group.indexOf(i);
+    var size = FILES[b].size;
+    return tops[b] + size / 2 + (n > 1 ? (k - (n - 1) / 2) * Math.min(3, (size - 4) / (n - 1)) : 0);
+  }
+  function draw() {
+    paths.forEach(function (p, i) {
+      var y = LABEL_Y[i], e = now.end[i];
+      p.setAttribute("d", "M0 " + y.toFixed(2) + "C55 " + y.toFixed(2) + " 45 " + e.toFixed(2) + " 100 " + e.toFixed(2));
+    });
+    blockEls.forEach(function (el, b) { el.style.setProperty("--y", now.top[b].toFixed(3)); });
+    freeEl.textContent = Math.round(now.free) + " GB free";
+  }
+  /* Bring classes, labels and buttons in line with the state, then move lines and blocks to their new places. */
+  function render(moving, snap) {
+    var marked = {};
+    if (s.stage === "found") duplicates().forEach(function (g) { g.forEach(function (i) { marked[i] = 1; }); });
+    var pickedBlock = s.picked >= 0 && s.alive[s.picked] ? s.block[s.picked] : -1;
+
+    nameEls.forEach(function (el, i) {
+      var alive = s.alive[i], n = namesOf(s.block[i]).length;
+      el.classList.toggle("dead", !alive);
+      el.classList.toggle("sel", alive && i === s.picked);
+      el.classList.toggle("kin", alive && i !== s.picked && s.block[i] === pickedBlock);
+      el.classList.toggle("same", alive && !!marked[i]);
+      el.setAttribute("aria-pressed", alive && i === s.picked ? "true" : "false");
+      if (alive) el.removeAttribute("aria-disabled"); else el.setAttribute("aria-disabled", "true");
+      el.lastChild.textContent = ", in " + FOLDERS[FILES[i].folder] + ", " + (alive
+        ? FILES[i].size + " GB, " + (n > 1 ? "one of " + n + " names for the same data" : "the only name for its data")
+        : "deleted");
+      paths[i].classList.toggle("gone", !alive);
+      paths[i].classList.toggle("hot", alive && s.block[i] === pickedBlock);
+      paths[i].classList.toggle("dim", alive && pickedBlock >= 0 && s.block[i] !== pickedBlock);
+    });
+
+    var target = { end: [], top: [], free: DISK - used() };
+    blockEls.forEach(function (el, b) {
+      var group = namesOf(b), into = moving && moving[b] !== undefined ? moving[b] : -1;
+      if (group.length || into >= 0) el.hidden = false;
+      el.classList.toggle("gone", !group.length && into < 0);
+      el.classList.toggle("mark", b === pickedBlock || group.some(function (i) { return marked[i]; }));
+      if (group.length) el.lastChild.textContent = group.length > 1 ? group.length + " names" : "";
+      target.top[b] = into >= 0 ? FILES[into].home : FILES[b].home;
+    });
+    FILES.forEach(function (f, i) { target.end[i] = s.alive[i] ? lineEnd(i, target.top) : now.end[i]; });
+
+    act.textContent = s.stage === "start" ? "Scan" : s.stage === "found" ? "Replace duplicates" : "Start again";
+    del.hidden = !(s.picked >= 0 && s.alive[s.picked]);
+
+    tween(target, snap, function () {
+      /* A block that slid into another one is now the same block: park it back home, out of sight. */
+      blockEls.forEach(function (el, b) {
+        if (!namesOf(b).length) { el.hidden = true; now.top[b] = FILES[b].home; }
+      });
+      draw();
+    });
+  }
+  /* The only animation loop on the page. It runs for one move and stops. */
+  function tween(target, snap, done) {
+    if (pending) { cancelAnimationFrame(raf); now = pending.target; pending.done(); pending = null; }
+    var from = { end: now.end.slice(), top: now.top.slice(), free: now.free };
+    var t0 = 0, ms = snap || still.matches ? 0 : 650;
+    function mix(a, b, k) { return a + (b - a) * k; }
+    function frame(t) {
+      if (!t0) t0 = t;
+      var k = ms ? Math.min(1, (t - t0) / ms) : 1;
+      var e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      now.end = target.end.map(function (v, i) { return mix(from.end[i], v, e); });
+      now.top = target.top.map(function (v, i) { return mix(from.top[i], v, e); });
+      now.free = mix(from.free, target.free, e);
+      draw();
+      if (k < 1) raf = requestAnimationFrame(frame); else { pending = null; done(); }
+    }
+    pending = { target: target, done: done };
+    if (ms) raf = requestAnimationFrame(frame); else frame(1);
+  }
+
+  /* ---- actions ---- */
+  function scan() {
+    var live = [];
+    blockEls.forEach(function (el, b) { if (namesOf(b).length) live.push(el); });
+    function finish() {
+      busy = false;
+      act.removeAttribute("aria-disabled");
+      var groups = duplicates();
+      if (!groups.length) {
+        s.stage = "done";
+        say("No identical files left to replace.");
+      } else {
+        s.stage = "found";
+        var count = 0;
+        groups.forEach(function (g) { count += g.length; });
+        say("Found " + count + " identical files. " + wasted(groups) + " GB of the disk holds extra copies.");
+      }
+      render();
+    }
+    if (still.matches) { finish(); return; }
+    /* Look at every block in turn, briefly. */
+    busy = true;
+    act.setAttribute("aria-disabled", "true");
+    say("Scanning.");
+    var step = 0;
+    (function next() {
+      if (step) live[step - 1].classList.remove("mark");
+      if (step === live.length) { finish(); return; }
+      live[step++].classList.add("mark");
+      setTimeout(next, 120);
+    })();
+  }
+  function replace() {
+    var groups = duplicates(), freed = wasted(groups), moving = {}, shared = 0;
+    groups.forEach(function (g) {
+      var keep = s.block[g[0]];
+      g.forEach(function (i) {
+        if (s.block[i] !== keep) { moving[s.block[i]] = keep; s.block[i] = keep; }
+      });
+      shared += g.length;
+    });
+    s.stage = "done";
+    var left = s.alive.filter(Boolean).length;
+    say(freed
+      ? freed + " GB freed. All " + plural(left, "name") + " are still here; " + shared + " of them now share one file. Pick a name."
+      : "No identical files left to replace.");
+    render(moving);
+  }
+  function pick(i) {
+    if (busy) return;
+    if (!s.alive[i]) { say("This name is deleted."); return; }
+    s.picked = s.picked === i ? -1 : i;
+    if (s.picked === i) {
+      var n = namesOf(s.block[i]).length, size = FILES[i].size;
+      say(n > 1
+        ? "One of " + n + " names for the same " + size + " GB. Delete it and the data stays."
+        : "The only name for this " + size + " GB. Delete it and the data goes too.");
+    } else {
+      say("Pick a name to see what it leads to.");
+    }
+    render();
+  }
+  function remove(i) {
+    if (busy || !s.alive[i]) return;
+    var size = FILES[i].size;
+    s.alive[i] = false;
+    s.picked = -1;
+    var rest = namesOf(s.block[i]).length;
+    say(rest
+      ? "Name deleted. The data stays: " + plural(rest, "other name") + " still " + (rest === 1 ? "leads" : "lead") + " to it."
+      : "Name deleted. It was the last name for this data, so " + size + " GB is free again.");
+    render();
+    nameEls[i].focus();
+  }
+
+  act.addEventListener("click", function () {
+    if (busy) return;
+    if (s.stage === "start") scan();
+    else if (s.stage === "found") replace();
+    else { reset(); say("6 files in 3 folders. The disk is nearly full."); render(); }
+  });
+  del.addEventListener("click", function () { if (s.picked >= 0) remove(s.picked); });
+
+  /* Start in the "before" state: every name has its own block. */
+  reset();
+  now.top = FILES.map(function (f) { return f.home; });
+  now.end = FILES.map(function (f, i) { return f.home + f.size / 2; });
+  now.free = DISK - used();
+  act.hidden = false;
+  say("6 files in 3 folders. The disk is nearly full.");
+  render(null, true);
+})();
+</script>
+</body>
+</html>
