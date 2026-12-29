@@ -73,6 +73,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .lead { margin-top: 12px; font-size: 19px; line-height: 1.32; font-weight: 500; max-width: 26em; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 14px; }
 .get-note { flex-basis: 100%; font-size: 14.5px; font-weight: 500; }
+.ver { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 14.5px; font-weight: 500; }
+.ver a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
 /* A phone can't run it: the main button there goes to GitHub. */
 .get.touch { display: none; }
 @media (hover: none) and (pointer: coarse) {
@@ -194,6 +196,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .dl { margin-top: 40px; }
 .dl .get { margin-top: 16px; }
 .dl-list { margin-top: 16px; display: grid; gap: 14px; }
+.dl .ver { margin-top: 12px; }
 .dl-list p { margin-top: 6px; font-size: 15.5px; }
 
 footer { background: var(--ink); color: #fff; }
@@ -231,12 +234,14 @@ footer :focus-visible { outline-color: #fff; }
         <a class="btn" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Setup.exe">Download for Windows</a>
         <a class="plain" href="https://github.com/dawidope/PowerLink/releases/latest/download/PowerLink-win-Portable.zip">Portable zip</a>
         <a class="plain" href="https://github.com/dawidope/PowerLink">GitHub</a>
-        <p class="get-note">Free and open source. Pre-release.</p>
+        <p class="get-note">Free and open source.</p>
       </div>
       <div class="get touch">
         <a class="btn" href="https://github.com/dawidope/PowerLink"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.77-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>View on GitHub</a>
         <p class="get-note">A free Windows app. Download it on your PC.</p>
       </div>
+      <!-- The number is replaced on every deploy, see .github/workflows/site.yml. -->
+      <p class="ver"><span>Version <span data-version>0.7.0</span>, pre-release</span> <a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></p>
     </div>
 
     <!-- The disk model. Written in its "after" state, so it reads the same with scripts off. -->
@@ -364,6 +369,7 @@ footer :focus-visible { outline-color: #fff; }
           <p>PowerLink-win-Portable.zip, about 80 MB. Extract it anywhere and run PowerLink.exe.</p>
         </div>
       </div>
+      <p class="ver"><span>Version <span data-version>0.7.0</span>, pre-release</span> <a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></p>
     </div>
   </div>
 </section>
@@ -373,6 +379,7 @@ footer :focus-visible { outline-color: #fff; }
   <div class="wrap">
     <ul>
       <li><a href="https://github.com/dawidope/PowerLink">GitHub</a></li>
+      <li><a href="https://github.com/dawidope/PowerLink/blob/main/CHANGELOG.md">Changelog</a></li>
       <li><a href="https://github.com/dawidope/PowerLink/blob/main/LICENSE">MIT license</a></li>
       <li><a href="https://github.com/dawidope">Made by Dawid</a></li>
       <li><a href="https://elph.dev">elph.dev</a></li>
