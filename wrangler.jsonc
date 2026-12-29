@@ -1,0 +1,9 @@
+// The landing page: plain files from site/ on Cloudflare Workers, at https://powerlink.elph.dev/
+// The first deploy creates the address and the certificate. Deployed by .github/workflows/site.yml.
+{
+  "name": "powerlink",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": false,
+  "routes": [{ "pattern": "powerlink.elph.dev", "custom_domain": true }],
+  "assets": { "directory": "./site" }
+}
