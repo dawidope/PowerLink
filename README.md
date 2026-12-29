@@ -2,6 +2,8 @@
 
 NTFS link tool for Windows — deduplicate identical files in place with hardlinks, clone directories without copying data, create directory junctions, and drive it all from Explorer.
 
+**Website: [powerlink.elph.dev](https://powerlink.elph.dev)**
+
 > **Status:** pre-release. Setup.exe + portable zip on the [Releases](../../releases) page, not code-signed yet. See [Limitations](#limitations) before installing.
 
 ---
